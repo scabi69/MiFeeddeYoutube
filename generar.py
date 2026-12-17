@@ -28,18 +28,41 @@ NS = {
 }
 MAX_VIDEOS = 100
 
+# Nombre de cada canal de canales.txt, para poder conservar sus vídeos
+# anteriores si YouTube falla al leerlo (ver videos_anteriores).
+NOMBRES_CONOCIDOS = {
+    "@bardomotico": "El Bar Domótico",
+    "UCDwflVe6kxtJTDdF8CPs6jw": "Fabián C. Barrio",
+    "@diazvillanueva": "Fernando Díaz Villanueva",
+    "UCzl3jvhyLbmrfBx8-WZG7PA": "Mira Quen Fala Galego",
+    "@apuntesit": "Apuntes IT",
+    "@scpc_informatica": "SCPC Informática",
+    "UC8wPvex9PvWCX6c7bgJf72g": "Yoyo Fernández",
+}
+
+
+def nombre_conocido(linea):
+    m = re.search(r"(UC[\w-]{22})", linea)
+    if m and m.group(1) in NOMBRES_CONOCIDOS:
+        return NOMBRES_CONOCIDOS[m.group(1)]
+    m = re.search(r"@([\w.\-]+)", linea)
+    if m:
+        return NOMBRES_CONOCIDOS.get("@" + m.group(1).lower())
+    return None
+
 
 def descargar(url):
-    # YouTube a veces responde 503 de forma pasajera: reintentar un par de veces.
-    for intento in range(3):
+    # YouTube a veces responde 503 de forma pasajera, sobre todo desde
+    # GitHub: reintentar varias veces con esperas crecientes.
+    for intento in range(4):
         try:
             req = urllib.request.Request(url, headers=UA)
             with urllib.request.urlopen(req, timeout=30) as r:
                 return r.read()
         except Exception:
-            if intento == 2:
+            if intento == 3:
                 raise
-            time.sleep(5 * (intento + 1))
+            time.sleep(5 * (2**intento))
 
 
 def resolver_id(linea):
@@ -120,7 +143,10 @@ PLANTILLA = """<!DOCTYPE html>
   .video .meta {{ color: #aaa; font-size: .85rem; }}
   .video button {{ margin-top: .55rem; background: #333; color: #eee; border: 0;
                    border-radius: 6px; padding: .35rem .7rem; cursor: pointer; }}
-  .video.visto {{ opacity: .45; }}
+  .video.visto {{ background: #141414; box-shadow: inset 0 0 0 1px #2c2c2c; }}
+  .video:not(.visto) {{ background: #26313d; box-shadow: inset 0 0 0 1px #3d5a73; }}
+  .video.visto img {{ opacity: .4; }}
+  .video.visto .info {{ opacity: .6; }}
   .video.visto h2::after {{ content: " ✓ visto"; color: #7c7; font-size: .8rem; }}
   body.ocultar-vistos .video.visto:not(.reproduciendo) {{ display: none; }}
   .video.fuera-canal {{ display: none; }}
@@ -201,6 +227,46 @@ TARJETA = """<article class="video" data-id="{id}" data-canal="{canal}">
 </article>"""
 
 
+def videos_anteriores():
+    """Vídeos de la página ya publicada, leídos de index.html.
+
+    Sirven de red de seguridad: si YouTube falla en un canal, se conservan
+    sus vídeos anteriores en vez de publicar la página sin ese canal.
+    """
+    destino = BASE / "index.html"
+    if not destino.exists():
+        return []
+    texto = destino.read_text(encoding="utf-8")
+    patron = re.compile(
+        r'<article class="video" data-id="(?P<id>[^"]+)"'
+        r' data-canal="(?P<canal>[^"]*)">.*?'
+        r'<img[^>]+src="(?P<miniatura>[^"]*)".*?'
+        r"<h2>(?P<titulo>.*?)</h2>\s*"
+        r'<div class="meta">.*? · (?P<fecha>[^<]+)</div>',
+        re.DOTALL,
+    )
+    videos = []
+    for m in patron.finditer(texto):
+        try:
+            publicado = (
+                datetime.strptime(m.group("fecha").strip(), "%d/%m/%Y %H:%M")
+                .replace(tzinfo=TZ)
+                .isoformat()
+            )
+        except ValueError:
+            publicado = ""
+        videos.append(
+            {
+                "id": html.unescape(m.group("id")),
+                "titulo": html.unescape(m.group("titulo")),
+                "canal": html.unescape(m.group("canal")),
+                "publicado": publicado,
+                "miniatura": html.unescape(m.group("miniatura")),
+            }
+        )
+    return videos
+
+
 def fecha_legible(iso):
     try:
         d = datetime.fromisoformat(iso.replace("Z", "+00:00"))
@@ -216,17 +282,43 @@ def main():
         if l.strip() and not l.strip().startswith("#")
     ]
     todos, errores = [], []
-    for linea in lineas:
+    for i, linea in enumerate(lineas):
+        if i:
+            time.sleep(2)  # no pedir todos los canales de golpe
         try:
             canal, videos = videos_del_canal(resolver_id(linea))
             print(f"{canal}: {len(videos)} vídeos")
             todos.extend(videos)
         except Exception as e:  # un canal caído no debe tumbar la página
-            errores.append(f"{linea}: {e}")
+            errores.append(linea)
             print(f"ERROR {linea}: {e}", file=sys.stderr)
+
+    if errores:
+        # YouTube falla a veces en varios canales a la vez. Publicar solo
+        # con los que respondieron borraría el resto de la página y del
+        # feed, así que de los canales que fallaron se conservan los
+        # vídeos que ya estaban publicados.
+        anteriores = videos_anteriores()
+        for linea in errores:
+            nombre = nombre_conocido(linea)
+            conservados = [v for v in anteriores if v["canal"] == nombre]
+            if conservados:
+                print(f"{nombre}: sin respuesta, conservo sus "
+                      f"{len(conservados)} vídeos anteriores.")
+                todos.extend(conservados)
+        representados = {v["canal"] for v in todos}
+        perdidos = {v["canal"] for v in anteriores} - representados
+        if perdidos:
+            # Ni conservando se mantiene la página completa: mejor no
+            # tocar nada y reintentar en la siguiente actualización.
+            print(f"La página perdería {', '.join(sorted(perdidos))}; "
+                  "no se regenera y se reintenta en la siguiente "
+                  "actualización.", file=sys.stderr)
+            return 0
+
     if not todos:
         print("Sin vídeos; no se regenera la página.", file=sys.stderr)
-        return 1
+        return 0 if (BASE / "index.html").exists() else 1
 
     unicos = {v["id"]: v for v in todos}
     ordenados = sorted(
