@@ -6,6 +6,7 @@ vídeos ordenados por fecha y escribe una página simple. Los vídeos vistos se
 marcan en el navegador (localStorage), no aquí.
 """
 import html
+import os
 import re
 import sys
 import time
@@ -158,6 +159,11 @@ PLANTILLA = """<!DOCTYPE html>
   <h1>Novedades de YouTube</h1>
   <span class="cuando">Actualizado: {actualizado}</span>
   <label>Canal: <select id="canal"><option value="">Todos</option>{opciones_canales}</select></label>
+  <label>Velocidad: <select id="velocidad">
+    <option value="0.5">0,5×</option><option value="0.75">0,75×</option>
+    <option value="1">1×</option><option value="1.25">1,25×</option>
+    <option value="1.5">1,5×</option><option value="1.75">1,75×</option>
+    <option value="2">2×</option></select></label>
   <label><input type="checkbox" id="ocultar"> Ocultar reproducidos</label>
   <span class="cuando" id="contador"></span>
 </header>
@@ -187,7 +193,7 @@ function actualizar() {{
       selectorCanal.value !== "" && t.dataset.canal !== selectorCanal.value);
     const visto = vistos.has(t.dataset.id);
     t.classList.toggle("visto", visto);
-    t.querySelector("button").textContent = visto ? "Marcar como no visto" : "Marcar como visto";
+    t.querySelector(".visto-btn").textContent = visto ? "Marcar como no visto" : "Marcar como visto";
     if (!visto) pendientes++;
   }});
   document.getElementById("contador").textContent = pendientes + " sin ver";
@@ -195,20 +201,61 @@ function actualizar() {{
 ocultar.addEventListener("change", actualizar);
 selectorCanal.addEventListener("change", actualizar);
 
+const selectorVelocidad = document.getElementById("velocidad");
+selectorVelocidad.value = localStorage.getItem("velocidad") || "1";
+if (selectorVelocidad.selectedIndex < 0) selectorVelocidad.value = "1";
+let reproductor = null;
+selectorVelocidad.addEventListener("change", () => {{
+  localStorage.setItem("velocidad", selectorVelocidad.value);
+  if (reproductor && reproductor.setPlaybackRate)
+    reproductor.setPlaybackRate(parseFloat(selectorVelocidad.value));
+}});
+
+let apiLista = null;
+function cargarApi() {{
+  if (!apiLista) apiLista = new Promise(resolver => {{
+    if (window.YT && YT.Player) return resolver();
+    window.onYouTubeIframeAPIReady = resolver;
+    const guion = document.createElement("script");
+    guion.src = "https://www.youtube.com/iframe_api";
+    document.head.appendChild(guion);
+  }});
+  return apiLista;
+}}
+
+function reproducir(t) {{
+  const id = t.dataset.id;
+  document.querySelectorAll(".video.reproduciendo").forEach(o =>
+    o.classList.remove("reproduciendo"));
+  t.classList.add("reproduciendo");
+  vistos.add(id); guardar();
+  const mini = t.querySelector(".mini");
+  if (mini.querySelector("iframe")) return;
+  mini.innerHTML = '<div id="reproductor-' + id + '"></div>';
+  cargarApi().then(() => {{
+    reproductor = new YT.Player("reproductor-" + id, {{
+      host: "https://www.youtube-nocookie.com",
+      videoId: id,
+      playerVars: {{ autoplay: 1, rel: 0 }},
+      events: {{ onReady: e => {{
+        e.target.setPlaybackRate(parseFloat(selectorVelocidad.value));
+        e.target.playVideo();
+      }} }}
+    }});
+  }});
+}}
+
 document.querySelectorAll(".video").forEach(t => {{
   const id = t.dataset.id;
-  t.querySelector(".mini").addEventListener("click", () => {{
-    document.querySelectorAll(".video.reproduciendo").forEach(o =>
-      o.classList.remove("reproduciendo"));
-    t.classList.add("reproduciendo");
-    vistos.add(id); guardar();
-    t.querySelector(".mini").innerHTML =
-      '<iframe src="https://www.youtube-nocookie.com/embed/' + id +
-      '?autoplay=1&rel=0" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe>';
-  }});
-  t.querySelector("button").addEventListener("click", () => {{
+  t.querySelector(".mini").addEventListener("click", () => reproducir(t));
+  t.querySelector(".visto-btn").addEventListener("click", () => {{
     vistos.has(id) ? vistos.delete(id) : vistos.add(id);
     guardar();
+  }});
+  t.querySelector(".completa").addEventListener("click", () => {{
+    reproducir(t);
+    const mini = t.querySelector(".mini");
+    if (mini.requestFullscreen) mini.requestFullscreen();
   }});
 }});
 actualizar();
@@ -222,7 +269,8 @@ TARJETA = """<article class="video" data-id="{id}" data-canal="{canal}">
   <div class="info">
     <h2>{titulo}</h2>
     <div class="meta">{canal} · {fecha}</div>
-    <button type="button">Marcar como visto</button>
+    <button type="button" class="visto-btn">Marcar como visto</button>
+    <button type="button" class="completa">Pantalla completa</button>
   </div>
 </article>"""
 
@@ -347,7 +395,7 @@ def main():
     # así GitHub no hace un commit cada 45 minutos sin vídeos nuevos.
     anterior = destino.read_text(encoding="utf-8") if destino.exists() else ""
     sin_hora = lambda texto: re.sub(r"Actualizado: [^<]*", "Actualizado:", texto)
-    if sin_hora(anterior) != sin_hora(pagina):
+    if os.environ.get("FORZAR") == "1" or sin_hora(anterior) != sin_hora(pagina):
         destino.write_text(pagina, encoding="utf-8")
     else:
         print("Sin vídeos nuevos; index.html queda como estaba.")

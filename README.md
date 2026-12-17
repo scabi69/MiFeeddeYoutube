@@ -25,7 +25,12 @@ Pages. También genera un RSS combinado con todos los canales mezclados.
   todos mezclados. Recuerda la última elección y se combina con el
   interruptor de ocultar reproducidos.
 - Contador de vídeos sin ver en la cabecera.
-- Botón en cada vídeo para marcarlo o desmarcarlo como visto a mano.
+- Botón en cada vídeo para marcarlo o desmarcarlo como visto a mano, y
+  botón **Pantalla completa** que reproduce el vídeo a pantalla completa
+  (si ya se está reproduciendo, lo amplía sin reiniciarlo).
+- Selector **Velocidad** en la cabecera (0,5× a 2×): la velocidad elegida
+  se aplica a todos los vídeos que se reproduzcan y también al que esté
+  sonando si se cambia sobre la marcha. Recuerda la última elección.
 
 ## Cómo se actualiza
 
@@ -40,6 +45,11 @@ Pages. También genera un RSS combinado con todos los canales mezclados.
   repositorio → *Actualizar novedades de YouTube* → **Run workflow** →
   confirmar. Tarda alrededor de un minuto; después hay que recargar la
   página en el navegador.
+- Si no hay vídeos nuevos, la página no se reescribe (para no hacer
+  commits cada 45 minutos). Para regenerarla igualmente —por ejemplo tras
+  subir un `generar.py` nuevo—, en el formulario de **Run workflow** marca
+  la casilla *Regenerar la página aunque no haya vídeos nuevos* antes de
+  confirmar.
 - La hora programada de GitHub no es exacta: en momentos de carga puede
   retrasarse unos minutos o saltarse una ejecución. Es normal.
 
@@ -56,12 +66,15 @@ Fernández.
 
 ## Actualizar el programa
 
-Cada mejora llega como un `generar.py` nuevo. Para aplicarla: en
-https://github.com/scabi69/MiFeeddeYoutube/upload/main se arrastra solo ese
-fichero, que reemplaza el anterior, y se pulsa **Commit changes**. Después
-se fuerza una actualización o se espera a la siguiente automática. No hay
-que tocar ningún otro fichero, y los vídeos marcados como vistos no se
-pierden.
+Cada mejora llega como un `generar.py` nuevo y, de vez en cuando, también
+un `actualizar.yml` o este README. Para aplicarla: en
+https://github.com/scabi69/MiFeeddeYoutube/upload/main se arrastran los
+ficheros recibidos, que reemplazan los anteriores, y se pulsa **Commit
+changes**. Ojo: `actualizar.yml` vive en `.github/workflows/`, así que si
+se sube suelto a la raíz no tendrá efecto; hay que editar el existente en
+GitHub o subirlo respetando esa ruta. Después se fuerza una actualización
+(con la casilla de regenerar si no hay vídeos nuevos) o se espera a la
+siguiente automática. Los vídeos marcados como vistos no se pierden.
 
 ## Puesta en marcha desde cero (una sola vez)
 
@@ -118,3 +131,6 @@ pierden.
   separado; reintentos ante errores pasajeros de YouTube.
 - 17-12-2026: distinción de vistos y no vistos por el color de fondo de
   cada entrada, sin oscurecer el reproductor.
+- 17-12-2026: selector de velocidad de reproducción para todos los
+  vídeos, botón de pantalla completa en cada vídeo y casilla en
+  **Run workflow** para regenerar la página aunque no haya vídeos nuevos.
