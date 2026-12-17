@@ -1,0 +1,256 @@
+#!/usr/bin/env python3
+"""Genera index.html y feed.xml con las novedades de los canales de canales.txt.
+
+Lee el RSS nativo de YouTube de cada canal (sin clave de API), mezcla los
+vídeos ordenados por fecha y escribe una página simple. Los vídeos vistos se
+marcan en el navegador (localStorage), no aquí.
+"""
+import html
+import re
+import sys
+import urllib.request
+import xml.etree.ElementTree as ET
+from datetime import datetime, timezone
+from email.utils import format_datetime
+from pathlib import Path
+
+BASE = Path(__file__).parent
+UA = {"User-Agent": "Mozilla/5.0 (compatible; novedades-youtube/1.0)"}
+NS = {
+    "atom": "http://www.w3.org/2005/Atom",
+    "yt": "http://www.youtube.com/xml/schemas/2015",
+    "media": "http://search.yahoo.com/mrss/",
+}
+MAX_VIDEOS = 100
+
+
+def descargar(url):
+    req = urllib.request.Request(url, headers=UA)
+    with urllib.request.urlopen(req, timeout=30) as r:
+        return r.read()
+
+
+def resolver_id(linea):
+    """Devuelve el ID de canal (UC...) a partir de una URL, @usuario o ID."""
+    linea = linea.strip()
+    m = re.search(r"(UC[\w-]{22})", linea)
+    if m:
+        return m.group(1)
+    m = re.search(r"@([\w.\-]+)", linea)
+    if not m:
+        raise ValueError(f"No reconozco el canal: {linea}")
+    pagina = descargar(f"https://www.youtube.com/@{m.group(1)}").decode(
+        "utf-8", "ignore"
+    )
+    for patron in (r'"externalId":"(UC[\w-]{22})"', r'"channelId":"(UC[\w-]{22})"'):
+        m2 = re.search(patron, pagina)
+        if m2:
+            return m2.group(1)
+    raise ValueError(f"No encontré el ID de @{m.group(1)}")
+
+
+def videos_del_canal(channel_id):
+    datos = descargar(
+        f"https://www.youtube.com/feeds/videos.xml?channel_id={channel_id}"
+    )
+    raiz = ET.fromstring(datos)
+    canal = raiz.findtext("atom:title", default="", namespaces=NS)
+    videos = []
+    for e in raiz.findall("atom:entry", NS):
+        vid = e.findtext("yt:videoId", default="", namespaces=NS)
+        if not vid:
+            continue
+        grupo = e.find("media:group", NS)
+        miniatura = ""
+        if grupo is not None:
+            thumb = grupo.find("media:thumbnail", NS)
+            if thumb is not None:
+                miniatura = thumb.get("url", "")
+        videos.append(
+            {
+                "id": vid,
+                "titulo": e.findtext("atom:title", default="", namespaces=NS),
+                "canal": canal,
+                "publicado": e.findtext(
+                    "atom:published", default="", namespaces=NS
+                ),
+                "miniatura": miniatura
+                or f"https://i.ytimg.com/vi/{vid}/hqdefault.jpg",
+            }
+        )
+    return canal, videos
+
+
+PLANTILLA = """<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Novedades de YouTube</title>
+<link rel="alternate" type="application/rss+xml" title="Novedades de YouTube" href="feed.xml">
+<style>
+  body {{ font-family: system-ui, sans-serif; margin: 0; background: #111; color: #eee; }}
+  header {{ position: sticky; top: 0; background: #1a1a1a; padding: .8rem 1rem;
+           display: flex; gap: 1rem; align-items: center; flex-wrap: wrap; z-index: 5; }}
+  header h1 {{ font-size: 1.1rem; margin: 0; }}
+  header .cuando {{ color: #999; font-size: .85rem; }}
+  label {{ font-size: .9rem; cursor: pointer; }}
+  main {{ display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+         gap: 1rem; padding: 1rem; max-width: 1400px; margin: auto; }}
+  .video {{ background: #1e1e1e; border-radius: 10px; overflow: hidden; }}
+  .video .mini {{ position: relative; cursor: pointer; aspect-ratio: 16/9; background: #000; }}
+  .video img {{ width: 100%; height: 100%; object-fit: cover; display: block; }}
+  .video iframe {{ width: 100%; height: 100%; border: 0; display: block; }}
+  .video .play {{ position: absolute; inset: 0; display: grid; place-items: center;
+                  font-size: 3rem; color: #fff; text-shadow: 0 2px 12px #000; }}
+  .video .info {{ padding: .7rem .9rem; }}
+  .video h2 {{ font-size: .98rem; margin: 0 0 .35rem; line-height: 1.35; }}
+  .video .meta {{ color: #aaa; font-size: .85rem; }}
+  .video button {{ margin-top: .55rem; background: #333; color: #eee; border: 0;
+                   border-radius: 6px; padding: .35rem .7rem; cursor: pointer; }}
+  .video.visto {{ opacity: .45; }}
+  .video.visto h2::after {{ content: " ✓ visto"; color: #7c7; font-size: .8rem; }}
+  body.ocultar-vistos .video.visto {{ display: none; }}
+</style>
+</head>
+<body>
+<header>
+  <h1>Novedades de YouTube</h1>
+  <span class="cuando">Actualizado: {actualizado}</span>
+  <label><input type="checkbox" id="ocultar"> Ocultar reproducidos</label>
+  <span class="cuando" id="contador"></span>
+</header>
+<main>
+{tarjetas}
+</main>
+<script>
+const CLAVE = "videos-vistos";
+const vistos = new Set(JSON.parse(localStorage.getItem(CLAVE) || "[]"));
+const ocultar = document.getElementById("ocultar");
+ocultar.checked = localStorage.getItem("ocultar-vistos") === "1";
+
+function guardar() {{
+  localStorage.setItem(CLAVE, JSON.stringify([...vistos].slice(-2000)));
+  actualizar();
+}}
+function actualizar() {{
+  document.body.classList.toggle("ocultar-vistos", ocultar.checked);
+  localStorage.setItem("ocultar-vistos", ocultar.checked ? "1" : "0");
+  let pendientes = 0;
+  document.querySelectorAll(".video").forEach(t => {{
+    const visto = vistos.has(t.dataset.id);
+    t.classList.toggle("visto", visto);
+    t.querySelector("button").textContent = visto ? "Marcar como no visto" : "Marcar como visto";
+    if (!visto) pendientes++;
+  }});
+  document.getElementById("contador").textContent = pendientes + " sin ver";
+}}
+ocultar.addEventListener("change", actualizar);
+
+document.querySelectorAll(".video").forEach(t => {{
+  const id = t.dataset.id;
+  t.querySelector(".mini").addEventListener("click", () => {{
+    vistos.add(id); guardar();
+    t.querySelector(".mini").innerHTML =
+      '<iframe src="https://www.youtube-nocookie.com/embed/' + id +
+      '?autoplay=1&rel=0" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe>';
+  }});
+  t.querySelector("button").addEventListener("click", () => {{
+    vistos.has(id) ? vistos.delete(id) : vistos.add(id);
+    guardar();
+  }});
+}});
+actualizar();
+</script>
+</body>
+</html>
+"""
+
+TARJETA = """<article class="video" data-id="{id}">
+  <div class="mini"><img loading="lazy" src="{miniatura}" alt=""><span class="play">▶</span></div>
+  <div class="info">
+    <h2>{titulo}</h2>
+    <div class="meta">{canal} · {fecha}</div>
+    <button type="button">Marcar como visto</button>
+  </div>
+</article>"""
+
+
+def fecha_legible(iso):
+    try:
+        d = datetime.fromisoformat(iso.replace("Z", "+00:00"))
+        return d.astimezone().strftime("%d/%m/%Y %H:%M")
+    except ValueError:
+        return iso
+
+
+def main():
+    lineas = [
+        l.strip()
+        for l in (BASE / "canales.txt").read_text(encoding="utf-8").splitlines()
+        if l.strip() and not l.strip().startswith("#")
+    ]
+    todos, errores = [], []
+    for linea in lineas:
+        try:
+            canal, videos = videos_del_canal(resolver_id(linea))
+            print(f"{canal}: {len(videos)} vídeos")
+            todos.extend(videos)
+        except Exception as e:  # un canal caído no debe tumbar la página
+            errores.append(f"{linea}: {e}")
+            print(f"ERROR {linea}: {e}", file=sys.stderr)
+    if not todos:
+        print("Sin vídeos; no se regenera la página.", file=sys.stderr)
+        return 1
+
+    unicos = {v["id"]: v for v in todos}
+    ordenados = sorted(
+        unicos.values(), key=lambda v: v["publicado"], reverse=True
+    )[:MAX_VIDEOS]
+
+    tarjetas = "\n".join(
+        TARJETA.format(
+            id=v["id"],
+            miniatura=html.escape(v["miniatura"], quote=True),
+            titulo=html.escape(v["titulo"]),
+            canal=html.escape(v["canal"]),
+            fecha=html.escape(fecha_legible(v["publicado"])),
+        )
+        for v in ordenados
+    )
+    ahora = datetime.now(timezone.utc).astimezone().strftime("%d/%m/%Y %H:%M %Z")
+    (BASE / "index.html").write_text(
+        PLANTILLA.format(actualizado=ahora, tarjetas=tarjetas), encoding="utf-8"
+    )
+
+    items = []
+    for v in ordenados:
+        try:
+            pub = format_datetime(
+                datetime.fromisoformat(v["publicado"].replace("Z", "+00:00"))
+            )
+        except ValueError:
+            pub = format_datetime(datetime.now(timezone.utc))
+        items.append(
+            "<item>"
+            f"<title>{html.escape(v['canal'])}: {html.escape(v['titulo'])}</title>"
+            f"<link>https://www.youtube.com/watch?v={v['id']}</link>"
+            f"<guid isPermaLink=\"false\">{v['id']}</guid>"
+            f"<pubDate>{pub}</pubDate>"
+            "</item>"
+        )
+    (BASE / "feed.xml").write_text(
+        '<?xml version="1.0" encoding="UTF-8"?>\n'
+        '<rss version="2.0"><channel>'
+        "<title>Novedades de YouTube</title>"
+        "<description>Últimos vídeos de mis canales</description>"
+        + "".join(items)
+        + "</channel></rss>\n",
+        encoding="utf-8",
+    )
+    print(f"Generados index.html y feed.xml con {len(ordenados)} vídeos.")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
