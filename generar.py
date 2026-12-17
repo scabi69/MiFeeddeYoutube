@@ -13,8 +13,12 @@ import xml.etree.ElementTree as ET
 from datetime import datetime, timezone
 from email.utils import format_datetime
 from pathlib import Path
+from zoneinfo import ZoneInfo
 
 BASE = Path(__file__).parent
+# En GitHub el programa corre en UTC; las horas de la página van en hora
+# de España, no en la del servidor.
+TZ = ZoneInfo("Europe/Madrid")
 UA = {"User-Agent": "Mozilla/5.0 (compatible; novedades-youtube/1.0)"}
 NS = {
     "atom": "http://www.w3.org/2005/Atom",
@@ -179,7 +183,7 @@ TARJETA = """<article class="video" data-id="{id}">
 def fecha_legible(iso):
     try:
         d = datetime.fromisoformat(iso.replace("Z", "+00:00"))
-        return d.astimezone().strftime("%d/%m/%Y %H:%M")
+        return d.astimezone(TZ).strftime("%d/%m/%Y %H:%M")
     except ValueError:
         return iso
 
@@ -218,10 +222,17 @@ def main():
         )
         for v in ordenados
     )
-    ahora = datetime.now(timezone.utc).astimezone().strftime("%d/%m/%Y %H:%M %Z")
-    (BASE / "index.html").write_text(
-        PLANTILLA.format(actualizado=ahora, tarjetas=tarjetas), encoding="utf-8"
-    )
+    ahora = datetime.now(TZ).strftime("%d/%m/%Y %H:%M %Z")
+    pagina = PLANTILLA.format(actualizado=ahora, tarjetas=tarjetas)
+    destino = BASE / "index.html"
+    # Si lo único que cambia es la hora de «Actualizado», no se reescribe:
+    # así GitHub no hace un commit cada 45 minutos sin vídeos nuevos.
+    anterior = destino.read_text(encoding="utf-8") if destino.exists() else ""
+    sin_hora = lambda texto: re.sub(r"Actualizado: [^<]*", "Actualizado:", texto)
+    if sin_hora(anterior) != sin_hora(pagina):
+        destino.write_text(pagina, encoding="utf-8")
+    else:
+        print("Sin vídeos nuevos; index.html queda como estaba.")
 
     items = []
     for v in ordenados:
