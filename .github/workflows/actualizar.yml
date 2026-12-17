@@ -7,7 +7,12 @@ on:
     - cron: "45 0,3,6,9,12,15,18,21 * * *"
     - cron: "30 1,4,7,10,13,16,19,22 * * *"
     - cron: "15 2,5,8,11,14,17,20,23 * * *"
-  workflow_dispatch: {} # botón para actualizar a mano cuando quieras
+  workflow_dispatch: # botón para actualizar a mano cuando quieras
+    inputs:
+      forzar:
+        description: "Regenerar la página aunque no haya vídeos nuevos"
+        type: boolean
+        default: false
 
 permissions:
   contents: write
@@ -21,6 +26,8 @@ jobs:
         with:
           python-version: "3.12"
       - name: Generar la página y el RSS
+        env:
+          FORZAR: ${{ inputs.forzar && '1' || '0' }}
         run: python3 generar.py
       - name: Publicar si hay cambios
         run: |
