@@ -21,6 +21,9 @@ Pages. También genera un RSS combinado con todos los canales mezclados.
 - Interruptor **Ocultar reproducidos**: esconde los vídeos ya vistos. El
   vídeo que se está reproduciendo no desaparece aunque esté marcado
   ocultar; se queda visible hasta recargar la página o reproducir otro.
+- Botón **Orden** en la cabecera: alterna entre recientes primero y
+  antiguos primero, con el texto indicando el orden actual. Recuerda la
+  última elección y se combina con el selector de canal.
 - Selector **Canal**: permite ver solo los vídeos de un canal concreto o
   todos mezclados. Recuerda la última elección y se combina con el
   interruptor de ocultar reproducidos.
@@ -32,6 +35,9 @@ Pages. También genera un RSS combinado con todos los canales mezclados.
 - Selector **Velocidad** en la cabecera (0,5× a 2×): la velocidad elegida
   se aplica a todos los vídeos que se reproduzcan y también al que esté
   sonando si se cambia sobre la marcha. Recuerda la última elección.
+- Solo suena un vídeo a la vez: al reproducir otro, el anterior se pausa
+  sin perder el punto por el que iba, y se reanuda si se vuelve a él. El
+  vídeo en reproducción tampoco desaparece al cambiar de canal.
 
 ## Cómo se actualiza
 
@@ -140,3 +146,8 @@ siguiente automática. Los vídeos marcados como vistos no se pierden.
   obsolescencia de Node.js 20.
 - 17-12-2026: el contador de vídeos sin ver cuenta solo los del canal
   seleccionado, y el total al elegir «Todos».
+- 17-12-2026: botón de orden en la cabecera para ver los vídeos de
+  antiguos a recientes o al revés.
+- 17-12-2026: solo suena un vídeo a la vez (al poner otro, el anterior
+  se pausa y se reanuda donde iba si se vuelve a él) y el vídeo en
+  reproducción no desaparece al cambiar de canal.
