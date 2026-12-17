@@ -8,6 +8,7 @@ marcan en el navegador (localStorage), no aquí.
 import html
 import re
 import sys
+import time
 import urllib.request
 import xml.etree.ElementTree as ET
 from datetime import datetime, timezone
@@ -29,9 +30,16 @@ MAX_VIDEOS = 100
 
 
 def descargar(url):
-    req = urllib.request.Request(url, headers=UA)
-    with urllib.request.urlopen(req, timeout=30) as r:
-        return r.read()
+    # YouTube a veces responde 503 de forma pasajera: reintentar un par de veces.
+    for intento in range(3):
+        try:
+            req = urllib.request.Request(url, headers=UA)
+            with urllib.request.urlopen(req, timeout=30) as r:
+                return r.read()
+        except Exception:
+            if intento == 2:
+                raise
+            time.sleep(5 * (intento + 1))
 
 
 def resolver_id(linea):
@@ -114,13 +122,16 @@ PLANTILLA = """<!DOCTYPE html>
                    border-radius: 6px; padding: .35rem .7rem; cursor: pointer; }}
   .video.visto {{ opacity: .45; }}
   .video.visto h2::after {{ content: " ✓ visto"; color: #7c7; font-size: .8rem; }}
-  body.ocultar-vistos .video.visto {{ display: none; }}
+  body.ocultar-vistos .video.visto:not(.reproduciendo) {{ display: none; }}
+  .video.fuera-canal {{ display: none; }}
+  select {{ background: #333; color: #eee; border: 0; border-radius: 6px; padding: .35rem .5rem; }}
 </style>
 </head>
 <body>
 <header>
   <h1>Novedades de YouTube</h1>
   <span class="cuando">Actualizado: {actualizado}</span>
+  <label>Canal: <select id="canal"><option value="">Todos</option>{opciones_canales}</select></label>
   <label><input type="checkbox" id="ocultar"> Ocultar reproducidos</label>
   <span class="cuando" id="contador"></span>
 </header>
@@ -132,6 +143,9 @@ const CLAVE = "videos-vistos";
 const vistos = new Set(JSON.parse(localStorage.getItem(CLAVE) || "[]"));
 const ocultar = document.getElementById("ocultar");
 ocultar.checked = localStorage.getItem("ocultar-vistos") === "1";
+const selectorCanal = document.getElementById("canal");
+selectorCanal.value = localStorage.getItem("canal-elegido") || "";
+if (selectorCanal.selectedIndex < 0) selectorCanal.value = "";
 
 function guardar() {{
   localStorage.setItem(CLAVE, JSON.stringify([...vistos].slice(-2000)));
@@ -140,8 +154,11 @@ function guardar() {{
 function actualizar() {{
   document.body.classList.toggle("ocultar-vistos", ocultar.checked);
   localStorage.setItem("ocultar-vistos", ocultar.checked ? "1" : "0");
+  localStorage.setItem("canal-elegido", selectorCanal.value);
   let pendientes = 0;
   document.querySelectorAll(".video").forEach(t => {{
+    t.classList.toggle("fuera-canal",
+      selectorCanal.value !== "" && t.dataset.canal !== selectorCanal.value);
     const visto = vistos.has(t.dataset.id);
     t.classList.toggle("visto", visto);
     t.querySelector("button").textContent = visto ? "Marcar como no visto" : "Marcar como visto";
@@ -150,10 +167,14 @@ function actualizar() {{
   document.getElementById("contador").textContent = pendientes + " sin ver";
 }}
 ocultar.addEventListener("change", actualizar);
+selectorCanal.addEventListener("change", actualizar);
 
 document.querySelectorAll(".video").forEach(t => {{
   const id = t.dataset.id;
   t.querySelector(".mini").addEventListener("click", () => {{
+    document.querySelectorAll(".video.reproduciendo").forEach(o =>
+      o.classList.remove("reproduciendo"));
+    t.classList.add("reproduciendo");
     vistos.add(id); guardar();
     t.querySelector(".mini").innerHTML =
       '<iframe src="https://www.youtube-nocookie.com/embed/' + id +
@@ -170,7 +191,7 @@ actualizar();
 </html>
 """
 
-TARJETA = """<article class="video" data-id="{id}">
+TARJETA = """<article class="video" data-id="{id}" data-canal="{canal}">
   <div class="mini"><img loading="lazy" src="{miniatura}" alt=""><span class="play">▶</span></div>
   <div class="info">
     <h2>{titulo}</h2>
@@ -222,8 +243,13 @@ def main():
         )
         for v in ordenados
     )
+    canales = sorted({v["canal"] for v in ordenados})
+    opciones = "".join(
+        f'<option value="{html.escape(c, quote=True)}">{html.escape(c)}</option>'
+        for c in canales
+    )
     ahora = datetime.now(TZ).strftime("%d/%m/%Y %H:%M %Z")
-    pagina = PLANTILLA.format(actualizado=ahora, tarjetas=tarjetas)
+    pagina = PLANTILLA.format(actualizado=ahora, tarjetas=tarjetas, opciones_canales=opciones)
     destino = BASE / "index.html"
     # Si lo único que cambia es la hora de «Actualizado», no se reescribe:
     # así GitHub no hace un commit cada 45 minutos sin vídeos nuevos.
