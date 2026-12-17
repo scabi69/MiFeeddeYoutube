@@ -31,14 +31,16 @@
   .video.visto .info { opacity: .6; }
   .video.visto h2::after { content: " ✓ visto"; color: #7c7; font-size: .8rem; }
   body.ocultar-vistos .video.visto:not(.reproduciendo) { display: none; }
-  .video.fuera-canal { display: none; }
+  .video.fuera-canal:not(.reproduciendo) { display: none; }
+  header button { background: #333; color: #eee; border: 0; border-radius: 6px;
+                   padding: .35rem .7rem; cursor: pointer; font-size: .9rem; }
   select { background: #333; color: #eee; border: 0; border-radius: 6px; padding: .35rem .5rem; }
 </style>
 </head>
 <body>
 <header>
   <h1>Novedades de YouTube</h1>
-  <span class="cuando">Actualizado: 17/12/2026 17:21 CET</span>
+  <span class="cuando">Actualizado: 17/12/2026 17:28 CET</span>
   <label>Canal: <select id="canal"><option value="">Todos</option><option value="Apuntes IT">Apuntes IT</option><option value="El Bar Domótico">El Bar Domótico</option><option value="Fabián C. Barrio">Fabián C. Barrio</option><option value="Fernando Díaz Villanueva">Fernando Díaz Villanueva</option><option value="Mira Quen Fala Galego">Mira Quen Fala Galego</option><option value="SCPC Informática">SCPC Informática</option><option value="Yoyo Fernández">Yoyo Fernández</option></select></label>
   <label>Velocidad: <select id="velocidad">
     <option value="0.5">0,5×</option><option value="0.75">0,75×</option>
@@ -46,6 +48,7 @@
     <option value="1.5">1,5×</option><option value="1.75">1,75×</option>
     <option value="2">2×</option></select></label>
   <label><input type="checkbox" id="ocultar"> Ocultar reproducidos</label>
+  <button type="button" id="orden">Orden: recientes primero</button>
   <span class="cuando" id="contador"></span>
 </header>
 <main>
@@ -986,6 +989,7 @@ const selectorVelocidad = document.getElementById("velocidad");
 selectorVelocidad.value = localStorage.getItem("velocidad") || "1";
 if (selectorVelocidad.selectedIndex < 0) selectorVelocidad.value = "1";
 let reproductor = null;
+let tarjetaReproduciendo = null;
 selectorVelocidad.addEventListener("change", () => {
   localStorage.setItem("velocidad", selectorVelocidad.value);
   if (reproductor && reproductor.setPlaybackRate)
@@ -1006,23 +1010,46 @@ function cargarApi() {
 
 function reproducir(t) {
   const id = t.dataset.id;
+  // Solo suena un vídeo a la vez: al poner otro, el anterior se pausa
+  // (sin perder el punto por el que iba).
+  if (tarjetaReproduciendo && tarjetaReproduciendo !== t &&
+      tarjetaReproduciendo._reproductor &&
+      tarjetaReproduciendo._reproductor.pauseVideo) {
+    tarjetaReproduciendo._reproductor.pauseVideo();
+    tarjetaReproduciendo._pausadoPorCambio = true;
+  }
   document.querySelectorAll(".video.reproduciendo").forEach(o =>
     o.classList.remove("reproduciendo"));
   t.classList.add("reproduciendo");
+  tarjetaReproduciendo = t;
   vistos.add(id); guardar();
   const mini = t.querySelector(".mini");
-  if (mini.querySelector("iframe")) return;
+  if (mini.querySelector("iframe")) {
+    // Ya tenía reproductor: si lo pausamos al cambiar a otro vídeo, se
+    // reanuda donde iba y a la velocidad elegida; si ya sonaba (botón de
+    // pantalla completa), no se toca.
+    reproductor = t._reproductor || null;
+    if (t._pausadoPorCambio && reproductor && reproductor.playVideo) {
+      t._pausadoPorCambio = false;
+      if (reproductor.setPlaybackRate)
+        reproductor.setPlaybackRate(parseFloat(selectorVelocidad.value));
+      reproductor.playVideo();
+    }
+    return;
+  }
   mini.innerHTML = '<div id="reproductor-' + id + '"></div>';
   cargarApi().then(() => {
-    reproductor = new YT.Player("reproductor-" + id, {
+    t._reproductor = new YT.Player("reproductor-" + id, {
       host: "https://www.youtube-nocookie.com",
       videoId: id,
-      playerVars: { autoplay: 1, rel: 0 },
+      playerVars: { autoplay: 0, rel: 0 },
       events: { onReady: e => {
         e.target.setPlaybackRate(parseFloat(selectorVelocidad.value));
-        e.target.playVideo();
+        if (tarjetaReproduciendo === t) e.target.playVideo();
+        else { e.target.pauseVideo(); t._pausadoPorCambio = true; }
       } }
     });
+    if (tarjetaReproduciendo === t) reproductor = t._reproductor;
   });
 }
 
@@ -1038,6 +1065,20 @@ document.querySelectorAll(".video").forEach(t => {
     const mini = t.querySelector(".mini");
     if (mini.requestFullscreen) mini.requestFullscreen();
   });
+});
+const botonOrden = document.getElementById("orden");
+let inverso = localStorage.getItem("orden-inverso") === "1";
+function aplicarOrden() {
+  const principal = document.querySelector("main");
+  [...principal.children].reverse().forEach(t => principal.appendChild(t));
+  botonOrden.textContent = inverso ? "Orden: antiguos primero"
+                                   : "Orden: recientes primero";
+}
+if (inverso) aplicarOrden();
+botonOrden.addEventListener("click", () => {
+  inverso = !inverso;
+  localStorage.setItem("orden-inverso", inverso ? "1" : "0");
+  aplicarOrden();
 });
 actualizar();
 </script>
