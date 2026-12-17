@@ -38,7 +38,7 @@
 <body>
 <header>
   <h1>Novedades de YouTube</h1>
-  <span class="cuando">Actualizado: 17/12/2026 17:11 CET</span>
+  <span class="cuando">Actualizado: 17/12/2026 17:21 CET</span>
   <label>Canal: <select id="canal"><option value="">Todos</option><option value="Apuntes IT">Apuntes IT</option><option value="El Bar Domótico">El Bar Domótico</option><option value="Fabián C. Barrio">Fabián C. Barrio</option><option value="Fernando Díaz Villanueva">Fernando Díaz Villanueva</option><option value="Mira Quen Fala Galego">Mira Quen Fala Galego</option><option value="SCPC Informática">SCPC Informática</option><option value="Yoyo Fernández">Yoyo Fernández</option></select></label>
   <label>Velocidad: <select id="velocidad">
     <option value="0.5">0,5×</option><option value="0.75">0,75×</option>
@@ -49,6 +49,15 @@
   <span class="cuando" id="contador"></span>
 </header>
 <main>
+<article class="video" data-id="rZs55Li8GqM" data-canal="Fernando Díaz Villanueva">
+  <div class="mini"><img loading="lazy" src="https://i3.ytimg.com/vi/rZs55Li8GqM/hqdefault.jpg" alt=""><span class="play">▶</span></div>
+  <div class="info">
+    <h2>Kitchen: el pasado viene a visitarte</h2>
+    <div class="meta">Fernando Díaz Villanueva · 17/12/2026 17:20</div>
+    <button type="button" class="visto-btn">Marcar como visto</button>
+    <button type="button" class="completa">Pantalla completa</button>
+  </div>
+</article>
 <article class="video" data-id="HWhz2PesRm8" data-canal="El Bar Domótico">
   <div class="mini"><img loading="lazy" src="https://i1.ytimg.com/vi/HWhz2PesRm8/hqdefault.jpg" alt=""><span class="play">▶</span></div>
   <div class="info">
@@ -405,15 +414,6 @@
   <div class="info">
     <h2>Doblete de premios</h2>
     <div class="meta">Fernando Díaz Villanueva · 07/12/2026 15:53</div>
-    <button type="button" class="visto-btn">Marcar como visto</button>
-    <button type="button" class="completa">Pantalla completa</button>
-  </div>
-</article>
-<article class="video" data-id="yg2xWl5o8B0" data-canal="Fernando Díaz Villanueva">
-  <div class="mini"><img loading="lazy" src="https://i2.ytimg.com/vi/yg2xWl5o8B0/hqdefault.jpg" alt=""><span class="play">▶</span></div>
-  <div class="info">
-    <h2>Venezuela entre dos tiempos</h2>
-    <div class="meta">Fernando Díaz Villanueva · 07/12/2026 00:30</div>
     <button type="button" class="visto-btn">Marcar como visto</button>
     <button type="button" class="completa">Pantalla completa</button>
   </div>
@@ -974,7 +974,8 @@ function actualizar() {
     const visto = vistos.has(t.dataset.id);
     t.classList.toggle("visto", visto);
     t.querySelector(".visto-btn").textContent = visto ? "Marcar como no visto" : "Marcar como visto";
-    if (!visto) pendientes++;
+    if (!visto && (selectorCanal.value === "" ||
+        t.dataset.canal === selectorCanal.value)) pendientes++;
   });
   document.getElementById("contador").textContent = pendientes + " sin ver";
 }
