@@ -194,7 +194,8 @@ function actualizar() {{
     const visto = vistos.has(t.dataset.id);
     t.classList.toggle("visto", visto);
     t.querySelector(".visto-btn").textContent = visto ? "Marcar como no visto" : "Marcar como visto";
-    if (!visto) pendientes++;
+    if (!visto && (selectorCanal.value === "" ||
+        t.dataset.canal === selectorCanal.value)) pendientes++;
   }});
   document.getElementById("contador").textContent = pendientes + " sin ver";
 }}

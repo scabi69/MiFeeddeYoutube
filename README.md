@@ -24,7 +24,8 @@ Pages. También genera un RSS combinado con todos los canales mezclados.
 - Selector **Canal**: permite ver solo los vídeos de un canal concreto o
   todos mezclados. Recuerda la última elección y se combina con el
   interruptor de ocultar reproducidos.
-- Contador de vídeos sin ver en la cabecera.
+- Contador de vídeos sin ver en la cabecera: con «Todos» cuenta el total
+  y al seleccionar un canal cuenta solo los sin ver de ese canal.
 - Botón en cada vídeo para marcarlo o desmarcarlo como visto a mano, y
   botón **Pantalla completa** que reproduce el vídeo a pantalla completa
   (si ya se está reproduciendo, lo amplía sin reiniciarlo).
@@ -134,3 +135,8 @@ siguiente automática. Los vídeos marcados como vistos no se pierden.
 - 17-12-2026: selector de velocidad de reproducción para todos los
   vídeos, botón de pantalla completa en cada vídeo y casilla en
   **Run workflow** para regenerar la página aunque no haya vídeos nuevos.
+- 17-12-2026: acciones de GitHub actualizadas a `actions/checkout@v7` y
+  `actions/setup-python@v7` (Node.js 24), para quitar el aviso de
+  obsolescencia de Node.js 20.
+- 17-12-2026: el contador de vídeos sin ver cuenta solo los del canal
+  seleccionado, y el total al elegir «Todos».
