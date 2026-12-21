@@ -13,8 +13,14 @@ Pages. También genera un RSS combinado con todos los canales mezclados.
 - Muestra los 100 vídeos más recientes de todos los canales, mezclados y
   ordenados por fecha, con miniatura, título, canal y fecha y hora en
   horario de España (Europe/Madrid).
-- Al pinchar en un vídeo se reproduce incrustado en la propia página y
-  queda marcado como visto.
+- Al pinchar en un vídeo se reproduce incrustado en la propia página.
+  Solo queda marcado como visto cuando llega al final: si se deja a
+  medias (al recargar la página, cambiar de canal o poner otro vídeo),
+  sigue contando como sin ver y reaparece aunque esté activado ocultar
+  reproducidos. Además se guarda el punto por donde iba —en su entrada
+  se ve «seguir en m:ss»— y al volver a él continúa ahí, aunque se
+  haya recargado la página; al llegar al final el punto se borra.
+  También se puede marcar o desmarcar a mano con su botón.
 - Los vídeos sin ver se distinguen por el fondo azulado de su entrada; los
   vistos tienen el fondo casi negro, la miniatura atenuada y la marca
   «✓ visto». La atenuación nunca afecta al reproductor.
@@ -114,7 +120,8 @@ siguiente automática. Los vídeos marcados como vistos no se pierden.
 ## Notas y límites
 
 - Los vídeos vistos se recuerdan en el navegador donde se reproducen
-  (localStorage), igual que el canal elegido y el interruptor de ocultar.
+  (localStorage), igual que el punto por donde iba cada vídeo a medias,
+  el canal elegido y el interruptor de ocultar.
   En otro navegador o dispositivo no constarán como vistos, y si se borran
   los datos del sitio se pierden las marcas.
 - GitHub Pages solo sirve páginas estáticas y, en la cuenta gratuita, el
@@ -158,3 +165,9 @@ siguiente automática. Los vídeos marcados como vistos no se pierden.
   mantiene su proporción 16/9 al ampliarse, así que el vídeo queda
   centrado y la fila de botones bajo la barra de progreso ya no se
   sale por el borde inferior.
+- 21-12-2026: un vídeo solo se marca como visto cuando llega al
+  final, no al empezar a reproducirlo; si se deja a medias sigue
+  contando como sin ver.
+- 21-12-2026: se guarda el punto por donde iba cada vídeo dejado a
+  medias y al volver a él continúa ahí, aunque se recargue la página;
+  la entrada muestra «seguir en m:ss».

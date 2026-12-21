@@ -155,6 +155,7 @@ PLANTILLA = """<!DOCTYPE html>
   .video .info {{ padding: .7rem .9rem; }}
   .video h2 {{ font-size: .98rem; margin: 0 0 .35rem; line-height: 1.35; }}
   .video .meta {{ color: #aaa; font-size: .85rem; }}
+  .video .punto {{ color: #9cf; }}
   .video button {{ margin-top: .55rem; background: #333; color: #eee; border: 0;
                    border-radius: 6px; padding: .35rem .7rem; cursor: pointer; }}
   .video.visto {{ background: #141414; box-shadow: inset 0 0 0 1px #2c2c2c; }}
@@ -199,6 +200,29 @@ function guardar() {{
   localStorage.setItem(CLAVE, JSON.stringify([...vistos].slice(-2000)));
   actualizar();
 }}
+
+// Punto por donde iba cada vídeo dejado a medias (id -> segundos), para
+// continuarlo ahí al volver a él, aunque se recargue la página.
+const puntos = JSON.parse(localStorage.getItem("videos-punto") || "{{}}");
+function guardarPuntos() {{
+  localStorage.setItem("videos-punto", JSON.stringify(puntos));
+}}
+function guardarPunto(id, segundos, duracion) {{
+  // Ni al principio (se empieza de cero) ni pegado al final.
+  if (segundos >= 10 && (!duracion || segundos < duracion - 5))
+    puntos[id] = Math.floor(segundos);
+  else if (segundos < 10) delete puntos[id];
+  guardarPuntos();
+  actualizar(); // que se vea «seguir en m:ss» sin esperar a recargar
+}}
+function borrarPunto(id) {{
+  if (id in puntos) {{ delete puntos[id]; guardarPuntos(); actualizar(); }}
+}}
+function formatoPunto(segundos) {{
+  const h = Math.floor(segundos / 3600), m = Math.floor(segundos % 3600 / 60),
+        sg = String(Math.floor(segundos % 60)).padStart(2, "0");
+  return h ? h + ":" + String(m).padStart(2, "0") + ":" + sg : m + ":" + sg;
+}}
 function actualizar() {{
   document.body.classList.toggle("ocultar-vistos", ocultar.checked);
   localStorage.setItem("ocultar-vistos", ocultar.checked ? "1" : "0");
@@ -210,6 +234,9 @@ function actualizar() {{
     const visto = vistos.has(t.dataset.id);
     t.classList.toggle("visto", visto);
     t.querySelector(".visto-btn").textContent = visto ? "Marcar como no visto" : "Marcar como visto";
+    const punto = puntos[t.dataset.id];
+    t.querySelector(".punto").textContent =
+      punto ? "· seguir en " + formatoPunto(punto) : "";
     if (!visto && (selectorCanal.value === "" ||
         t.dataset.canal === selectorCanal.value)) pendientes++;
   }});
@@ -255,7 +282,9 @@ function reproducir(t) {{
     o.classList.remove("reproduciendo"));
   t.classList.add("reproduciendo");
   tarjetaReproduciendo = t;
-  vistos.add(id); guardar();
+  // No se marca como visto al empezar: solo cuando el vídeo llega al
+  // final (ver onStateChange). Si se deja a medias, sigue contando
+  // como sin ver y reaparece aunque esté activado ocultar reproducidos.
   const mini = t.querySelector(".mini");
   if (mini.querySelector("iframe")) {{
     // Ya tenía reproductor: si lo pausamos al cambiar a otro vídeo, se
@@ -275,11 +304,21 @@ function reproducir(t) {{
     t._reproductor = new YT.Player("reproductor-" + id, {{
       host: "https://www.youtube-nocookie.com",
       videoId: id,
-      playerVars: {{ autoplay: 0, rel: 0 }},
+      playerVars: {{ autoplay: 0, rel: 0, start: Math.floor(puntos[id] || 0) }},
       events: {{ onReady: e => {{
         e.target.setPlaybackRate(parseFloat(selectorVelocidad.value));
         if (tarjetaReproduciendo === t) e.target.playVideo();
         else {{ e.target.pauseVideo(); t._pausadoPorCambio = true; }}
+      }}, onStateChange: e => {{
+        // Solo al llegar al final se marca como visto. La tarjeta en
+        // reproducción no desaparece en ese momento aunque esté
+        // activado ocultar reproducidos; se ocultará al poner otro
+        // vídeo o recargar la página.
+        if (e.data === YT.PlayerState.PAUSED)
+          guardarPunto(id, e.target.getCurrentTime(), e.target.getDuration());
+        if (e.data === YT.PlayerState.ENDED) {{
+          borrarPunto(id); vistos.add(id); guardar();
+        }}
       }} }}
     }});
     if (tarjetaReproduciendo === t) reproductor = t._reproductor;
@@ -290,7 +329,8 @@ document.querySelectorAll(".video").forEach(t => {{
   const id = t.dataset.id;
   t.querySelector(".mini").addEventListener("click", () => reproducir(t));
   t.querySelector(".visto-btn").addEventListener("click", () => {{
-    vistos.has(id) ? vistos.delete(id) : vistos.add(id);
+    if (vistos.has(id)) vistos.delete(id);
+    else {{ vistos.add(id); borrarPunto(id); }}
     guardar();
   }});
   t.querySelector(".completa").addEventListener("click", () => {{
@@ -313,6 +353,34 @@ botonOrden.addEventListener("click", () => {{
   localStorage.setItem("orden-inverso", inverso ? "1" : "0");
   aplicarOrden();
 }});
+// Mientras suena un vídeo, su punto se guarda cada 5 segundos, y
+// también al salir de la página o recargarla, para no perderlo.
+function guardarPuntoActual() {{
+  const t = tarjetaReproduciendo;
+  if (t && t._reproductor && t._reproductor.getCurrentTime) {{
+    try {{
+      guardarPunto(t.dataset.id, t._reproductor.getCurrentTime(),
+                   t._reproductor.getDuration());
+    }} catch (e) {{}}
+  }}
+}}
+setInterval(() => {{
+  const t = tarjetaReproduciendo;
+  if (t && t._reproductor && t._reproductor.getPlayerState &&
+      t._reproductor.getPlayerState() === YT.PlayerState.PLAYING)
+    guardarPuntoActual();
+}}, 5000);
+window.addEventListener("pagehide", guardarPuntoActual);
+document.addEventListener("visibilitychange", () => {{
+  if (document.hidden) guardarPuntoActual();
+}});
+// Fuera los puntos de vídeos que ya no están en la lista.
+const idsEnPagina = new Set(
+  [...document.querySelectorAll(".video")].map(t => t.dataset.id));
+Object.keys(puntos).forEach(id => {{
+  if (!idsEnPagina.has(id)) delete puntos[id];
+}});
+guardarPuntos();
 actualizar();
 </script>
 </body>
@@ -323,7 +391,7 @@ TARJETA = """<article class="video" data-id="{id}" data-canal="{canal}">
   <div class="mini"><img loading="lazy" src="{miniatura}" alt=""><span class="play">▶</span></div>
   <div class="info">
     <h2>{titulo}</h2>
-    <div class="meta">{canal} · {fecha}</div>
+    <div class="meta">{canal} · {fecha} <span class="punto"></span></div>
     <button type="button" class="visto-btn">Marcar como visto</button>
     <button type="button" class="completa">Pantalla completa</button>
   </div>
@@ -345,7 +413,8 @@ def videos_anteriores():
         r' data-canal="(?P<canal>[^"]*)">.*?'
         r'<img[^>]+src="(?P<miniatura>[^"]*)".*?'
         r"<h2>(?P<titulo>.*?)</h2>\s*"
-        r'<div class="meta">.*? · (?P<fecha>[^<]+)</div>',
+        r'<div class="meta">.*? · (?P<fecha>[^<]+?)\s*'
+        r'(?:<span class="punto"></span>)?</div>',
         re.DOTALL,
     )
     videos = []
