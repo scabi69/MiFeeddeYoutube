@@ -208,10 +208,12 @@ function guardarPuntos() {{
   localStorage.setItem("videos-punto", JSON.stringify(puntos));
 }}
 function guardarPunto(id, segundos, duracion) {{
-  // Ni al principio (se empieza de cero) ni pegado al final.
+  // Ni al principio (se empieza de cero) ni pegado al final. El 0 exacto
+  // no borra el punto: es lo que marca el reproductor recién creado o
+  // recargado antes de saltar al punto guardado, no una vuelta atrás.
   if (segundos >= 10 && (!duracion || segundos < duracion - 5))
     puntos[id] = Math.floor(segundos);
-  else if (segundos < 10) delete puntos[id];
+  else if (segundos > 0 && segundos < 10) delete puntos[id];
   guardarPuntos();
   actualizar(); // que se vea «seguir en m:ss» sin esperar a recargar
 }}
@@ -307,15 +309,21 @@ function reproducir(t) {{
       playerVars: {{ autoplay: 0, rel: 0, start: Math.floor(puntos[id] || 0) }},
       events: {{ onReady: e => {{
         e.target.setPlaybackRate(parseFloat(selectorVelocidad.value));
-        if (tarjetaReproduciendo === t) e.target.playVideo();
-        else {{ e.target.pauseVideo(); t._pausadoPorCambio = true; }}
+        if (tarjetaReproduciendo === t && !t._pausadoPorUsuario)
+          e.target.playVideo();
+        else if (tarjetaReproduciendo !== t) {{
+          e.target.pauseVideo(); t._pausadoPorCambio = true;
+        }}
       }}, onStateChange: e => {{
         // Solo al llegar al final se marca como visto. La tarjeta en
         // reproducción no desaparece en ese momento aunque esté
         // activado ocultar reproducidos; se ocultará al poner otro
         // vídeo o recargar la página.
-        if (e.data === YT.PlayerState.PAUSED)
+        if (e.data === YT.PlayerState.PLAYING) t._pausadoPorUsuario = false;
+        if (e.data === YT.PlayerState.PAUSED) {{
           guardarPunto(id, e.target.getCurrentTime(), e.target.getDuration());
+          if (!t._pausadoPorCambio) t._pausadoPorUsuario = true;
+        }}
         if (e.data === YT.PlayerState.ENDED) {{
           borrarPunto(id); vistos.add(id); guardar();
         }}
@@ -342,8 +350,12 @@ document.querySelectorAll(".video").forEach(t => {{
 const botonOrden = document.getElementById("orden");
 let inverso = localStorage.getItem("orden-inverso") === "1";
 function aplicarOrden() {{
-  const principal = document.querySelector("main");
-  [...principal.children].reverse().forEach(t => principal.appendChild(t));
+  // Sin mover las tarjetas en el documento: moverlas recargaba el
+  // reproductor y un vídeo pausado se ponía a sonar desde el principio.
+  // Con la propiedad order solo cambia el orden visual.
+  document.querySelectorAll(".video").forEach((t, i) => {{
+    t.style.order = inverso ? -i : i;
+  }});
   botonOrden.textContent = inverso ? "Orden: antiguos primero"
                                    : "Orden: recientes primero";
 }}
