@@ -31,7 +31,9 @@ Pages. También genera un RSS combinado con todos los canales mezclados.
   y al seleccionar un canal cuenta solo los sin ver de ese canal.
 - Botón en cada vídeo para marcarlo o desmarcarlo como visto a mano, y
   botón **Pantalla completa** que reproduce el vídeo a pantalla completa
-  (si ya se está reproduciendo, lo amplía sin reiniciarlo).
+  (si ya se está reproduciendo, lo amplía sin reiniciarlo). En pantalla
+  completa el vídeo va centrado y se ven todos los controles del
+  reproductor, también en pantallas más panorámicas que 16/9.
 - Selector **Velocidad** en la cabecera (0,5× a 2×): la velocidad elegida
   se aplica a todos los vídeos que se reproduzcan y también al que esté
   sonando si se cambia sobre la marcha. Recuerda la última elección.
@@ -151,3 +153,8 @@ siguiente automática. Los vídeos marcados como vistos no se pierden.
 - 17-12-2026: solo suena un vídeo a la vez (al poner otro, el anterior
   se pausa y se reanuda donde iba si se vuelve a él) y el vídeo en
   reproducción no desaparece al cambiar de canal.
+- 21-12-2026: corregida la pantalla completa en pantallas más
+  panorámicas que 16/9 (móvil apaisado): la caja del vídeo ya no
+  mantiene su proporción 16/9 al ampliarse, así que el vídeo queda
+  centrado y la fila de botones bajo la barra de progreso ya no se
+  sale por el borde inferior.

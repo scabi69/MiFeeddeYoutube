@@ -137,6 +137,19 @@ PLANTILLA = """<!DOCTYPE html>
   .video .mini {{ position: relative; cursor: pointer; aspect-ratio: 16/9; background: #000; }}
   .video img {{ width: 100%; height: 100%; object-fit: cover; display: block; }}
   .video iframe {{ width: 100%; height: 100%; border: 0; display: block; }}
+  /* En pantalla completa la caja deja de mandar con su 16/9: si lo
+     mantuviera, en una pantalla más panorámica (móvil apaisado) la caja
+     sería más alta que la pantalla y la parte inferior del reproductor
+     —la fila de botones bajo la barra de progreso— quedaría fuera.
+     Aquí ocupa la pantalla entera y YouTube centra el vídeo dentro. */
+  .video .mini:fullscreen, .video iframe:fullscreen {{
+    width: 100vw; height: 100vh; height: 100dvh; aspect-ratio: auto;
+    margin: 0; max-width: none; max-height: none; background: #000; }}
+  .video .mini:-webkit-full-screen, .video iframe:-webkit-full-screen {{
+    width: 100vw; height: 100vh; aspect-ratio: auto;
+    margin: 0; max-width: none; max-height: none; background: #000; }}
+  .video .mini:fullscreen iframe {{ width: 100%; height: 100%; }}
+  .video .mini:-webkit-full-screen iframe {{ width: 100%; height: 100%; }}
   .video .play {{ position: absolute; inset: 0; display: grid; place-items: center;
                   font-size: 3rem; color: #fff; text-shadow: 0 2px 12px #000; }}
   .video .info {{ padding: .7rem .9rem; }}
