@@ -11,8 +11,12 @@ Pages. También genera un RSS combinado con todos los canales mezclados.
 ## Qué hace la página
 
 - Muestra los 100 vídeos más recientes de todos los canales, mezclados y
-  ordenados por fecha, con miniatura, título, canal y fecha y hora en
-  horario de España (Europe/Madrid).
+  ordenados por fecha, con miniatura, título, canal, fecha y hora en
+  horario de España (Europe/Madrid) y duración total del vídeo junto a
+  la fecha. El RSS de YouTube no trae la duración: la averigua el
+  navegador al abrir la página (sin reproducir los vídeos) y la
+  recuerda, así que la primera vez puede tardar un poco en aparecer en
+  todos y después solo se pregunta por los vídeos nuevos.
 - Al pinchar en un vídeo se reproduce incrustado en la propia página.
   Solo queda marcado como visto cuando llega al final: si se deja a
   medias (al recargar la página, cambiar de canal o poner otro vídeo),
@@ -203,3 +207,5 @@ siguiente automática. Los vídeos marcados como vistos no se pierden.
   con controles de bloqueo y reintento si YouTube pausa al ocultarse
   la página; el reproductor pasa a youtube.com) y botón **Abrir en
   YouTube** en cada vídeo como vía segura para el segundo plano.
+- 22-12-2026: duración total de cada vídeo junto a su fecha de
+  publicación, averiguada por el navegador y recordada entre visitas.

@@ -578,33 +578,57 @@ function medirDuraciones() {{
   hueco.innerHTML = '<div id="medidor"></div>';
   document.body.appendChild(hueco);
   cargarApi().then(() => {{
-    let indice = 0, temporizador = null, medidor = null;
+    let indice = 0, temporizador = null, medidor = null, esperando = null;
     function siguiente() {{
       clearTimeout(temporizador);
       if (indice >= pendientes.length) {{
+        esperando = null;
         if (medidor && medidor.destroy) medidor.destroy();
         hueco.remove();
         return;
       }}
-      const id = pendientes[indice++];
+      esperando = pendientes[indice++];
       // Si un vídeo no responde, se salta y se sigue con el siguiente.
       temporizador = setTimeout(siguiente, 5000);
-      medidor.cueVideoById(id);
+      medidor.cueVideoById(esperando);
+    }}
+    function comprobar() {{
+      // Solo vale la respuesta del vídeo que se está esperando: un
+      // aviso tardío del anterior no debe saltarse el actual. Si la
+      // duración aún marca 0 (metadatos sin cargar), se reintenta un
+      // poco antes de darlo por perdido hasta la próxima visita.
+      const id = esperando;
+      if (!id) return;
+      let intentos = 0;
+      (function reintentar() {{
+        if (esperando !== id) return;
+        let datos = null, duracion = 0;
+        try {{
+          datos = medidor.getVideoData ? medidor.getVideoData() : null;
+          duracion = medidor.getDuration ? medidor.getDuration() : 0;
+        }} catch (e) {{}}
+        if (datos && datos.video_id && datos.video_id !== id) {{
+          if (++intentos < 10) setTimeout(reintentar, 200);
+          return;
+        }}
+        if (duracion > 0) {{
+          anotarDuracion(id, duracion);
+          esperando = null;
+          setTimeout(siguiente, 120);
+        }} else if (++intentos < 10) setTimeout(reintentar, 200);
+        else {{ esperando = null; siguiente(); }}
+      }})();
     }}
     medidor = new YT.Player("medidor", {{
       host: "https://www.youtube.com",
       playerVars: {{ autoplay: 0, rel: 0 }},
       events: {{ onReady: siguiente,
         onStateChange: e => {{
-          if (e.data === YT.PlayerState.CUED) {{
-            const datos = e.target.getVideoData
-              ? e.target.getVideoData() : null;
-            if (datos && datos.video_id)
-              anotarDuracion(datos.video_id, e.target.getDuration());
-            setTimeout(siguiente, 120);
-          }}
+          if (e.data === YT.PlayerState.CUED) comprobar();
         }},
-        onError: () => setTimeout(siguiente, 120) }}
+        onError: () => {{
+          if (esperando) {{ esperando = null; setTimeout(siguiente, 120); }}
+        }} }}
     }});
   }});
 }}
