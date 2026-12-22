@@ -29,7 +29,9 @@ Pages. También genera un RSS combinado con todos los canales mezclados.
   ocultar; se queda visible hasta recargar la página o reproducir otro.
 - Botón **Orden** en la cabecera: alterna entre recientes primero y
   antiguos primero, con el texto indicando el orden actual. Recuerda la
-  última elección y se combina con el selector de canal.
+  última elección y se combina con el selector de canal. Cambiar el
+  orden no interrumpe el vídeo que esté en pantalla ni reanuda uno
+  pausado.
 - Selector **Canal**: permite ver solo los vídeos de un canal concreto o
   todos mezclados. Recuerda la última elección y se combina con el
   interruptor de ocultar reproducidos.
@@ -42,7 +44,20 @@ Pages. También genera un RSS combinado con todos los canales mezclados.
   reproductor, también en pantallas más panorámicas que 16/9.
 - Selector **Velocidad** en la cabecera (0,5× a 2×): la velocidad elegida
   se aplica a todos los vídeos que se reproduzcan y también al que esté
-  sonando si se cambia sobre la marcha. Recuerda la última elección.
+  sonando si se cambia sobre la marcha. Recuerda la última elección y
+  se reaplica sola al reanudar tras una pausa, porque YouTube a veces
+  vuelve a 1× al reanudar.
+- **Pantalla apagada (Brave en Android)**: la reproducción en segundo
+  plano de Brave funciona en la página de YouTube, pero no con el
+  reproductor incrustado en otra página. Para intentarlo aquí, mientras
+  un vídeo suena la página mantiene un audio casi silencioso en bucle y
+  se anuncia en los controles multimedia del sistema (pantalla de
+  bloqueo), y si YouTube pausa al apagar la pantalla se le pide seguir.
+  Si en el móvil no basta, cada vídeo tiene el botón **Abrir en
+  YouTube**, que lo abre en YouTube en el punto guardado, donde el
+  segundo plano de Brave sí actúa; se vuelve con «atrás». Ojo: en
+  YouTube no manda el selector de velocidad de esta página ni se
+  actualiza el punto ni la marca de visto mientras se escucha allí.
 - Solo suena un vídeo a la vez: al reproducir otro, el anterior se pausa
   sin perder el punto por el que iba, y se reanuda si se vuelve a él. El
   vídeo en reproducción tampoco desaparece al cambiar de canal.
@@ -171,3 +186,15 @@ siguiente automática. Los vídeos marcados como vistos no se pierden.
 - 21-12-2026: se guarda el punto por donde iba cada vídeo dejado a
   medias y al volver a él continúa ahí, aunque se recargue la página;
   la entrada muestra «seguir en m:ss».
+- 21-12-2026: corregido que al cambiar el orden de la lista un vídeo
+  pausado se pusiera a reproducir perdiendo el punto: el orden ahora
+  se cambia sin mover las tarjetas, y un vídeo pausado a mano no se
+  reanuda solo aunque el reproductor se recargue.
+- 22-12-2026: la velocidad del selector se reaplica al reanudar tras
+  una pausa (YouTube a veces volvía a 1×) y si el reproductor la
+  cambia por su cuenta.
+- 22-12-2026: intento de que el vídeo siga sonando con la pantalla
+  apagada en Brave (audio casi silencioso de fondo, sesión multimedia
+  con controles de bloqueo y reintento si YouTube pausa al ocultarse
+  la página; el reproductor pasa a youtube.com) y botón **Abrir en
+  YouTube** en cada vídeo como vía segura para el segundo plano.

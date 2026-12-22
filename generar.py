@@ -252,11 +252,86 @@ selectorVelocidad.value = localStorage.getItem("velocidad") || "1";
 if (selectorVelocidad.selectedIndex < 0) selectorVelocidad.value = "1";
 let reproductor = null;
 let tarjetaReproduciendo = null;
+function aplicarVelocidad(repr) {{
+  if (!repr || !repr.setPlaybackRate) return;
+  try {{
+    const deseada = parseFloat(selectorVelocidad.value) || 1;
+    const disponibles = repr.getAvailablePlaybackRates
+      ? repr.getAvailablePlaybackRates() : null;
+    if (disponibles && disponibles.length &&
+        !disponibles.includes(deseada)) return;
+    if (!repr.getPlaybackRate || repr.getPlaybackRate() !== deseada)
+      repr.setPlaybackRate(deseada);
+  }} catch (e) {{}}
+}}
 selectorVelocidad.addEventListener("change", () => {{
   localStorage.setItem("velocidad", selectorVelocidad.value);
-  if (reproductor && reproductor.setPlaybackRate)
-    reproductor.setPlaybackRate(parseFloat(selectorVelocidad.value));
+  document.querySelectorAll(".video").forEach(t =>
+    aplicarVelocidad(t._reproductor));
 }});
+
+// Pantalla apagada / segundo plano (Brave en Android): la reproducción
+// en segundo plano de Brave funciona en la página de YouTube, pero no
+// con el reproductor incrustado en otra página: al apagar la pantalla
+// YouTube lo pausa. Para intentar que siga sonando, mientras un vídeo
+// suena la página reproduce también un audio casi silencioso en bucle
+// (mantiene viva la página como reproductor de audio) y se anuncia en
+// la sesión multimedia del sistema con sus controles de bloqueo; si
+// aun así YouTube pausa al ocultarse la página, se le pide seguir
+// unas cuantas veces. Si en el móvil no basta, cada vídeo tiene el
+// botón «Abrir en YouTube», donde el segundo plano de Brave sí actúa.
+const audioFondo = new Audio("data:audio/wav;base64,UklGRmQfAABXQVZFZm10IBAAAAABAAEAQB8AAIA+AAACABAAZGF0YUAfAAAAAAMABwAKAA4AEAATABUAFgAXABgAFwAWABUAEwAQAA4ACgAHAAMAAAD9//n/9v/y//D/7f/r/+r/6f/o/+n/6v/r/+3/8P/y//b/+f/9/wAAAwAHAAoADgAQABMAFQAWABcAGAAXABYAFQATABAADgAKAAcAAwAAAP3/+f/2//L/8P/t/+v/6v/p/+j/6f/q/+v/7f/w//L/9v/5//3/AAADAAcACgAOABAAEwAVABYAFwAYABcAFgAVABMAEAAOAAoABwADAAAA/f/5//b/8v/w/+3/6//q/+n/6P/p/+r/6//t//D/8v/2//n//f8AAAMABwAKAA4AEAATABUAFgAXABgAFwAWABUAEwAQAA4ACgAHAAMAAAD9//n/9v/y//D/7f/r/+r/6f/o/+n/6v/r/+3/8P/y//b/+f/9/wAAAwAHAAoADgAQABMAFQAWABcAGAAXABYAFQATABAADgAKAAcAAwAAAP3/+f/2//L/8P/t/+v/6v/p/+j/6f/q/+v/7f/w//L/9v/5//3/AAADAAcACgAOABAAEwAVABYAFwAYABcAFgAVABMAEAAOAAoABwADAAAA/f/5//b/8v/w/+3/6//q/+n/6P/p/+r/6//t//D/8v/2//n//f8AAAMABwAKAA4AEAATABUAFgAXABgAFwAWABUAEwAQAA4ACgAHAAMAAAD9//n/9v/y//D/7f/r/+r/6f/o/+n/6v/r/+3/8P/y//b/+f/9/wAAAwAHAAoADgAQABMAFQAWABcAGAAXABYAFQATABAADgAKAAcAAwAAAP3/+f/2//L/8P/t/+v/6v/p/+j/6f/q/+v/7f/w//L/9v/5//3/AAADAAcACgAOABAAEwAVABYAFwAYABcAFgAVABMAEAAOAAoABwADAAAA/f/5//b/8v/w/+3/6//q/+n/6P/p/+r/6//t//D/8v/2//n//f8AAAMABwAKAA4AEAATABUAFgAXABgAFwAWABUAEwAQAA4ACgAHAAMAAAD9//n/9v/y//D/7f/r/+r/6f/o/+n/6v/r/+3/8P/y//b/+f/9/wAAAwAHAAoADgAQABMAFQAWABcAGAAXABYAFQATABAADgAKAAcAAwAAAP3/+f/2//L/8P/t/+v/6v/p/+j/6f/q/+v/7f/w//L/9v/5//3/AAADAAcACgAOABAAEwAVABYAFwAYABcAFgAVABMAEAAOAAoABwADAAAA/f/5//b/8v/w/+3/6//q/+n/6P/p/+r/6//t//D/8v/2//n//f8AAAMABwAKAA4AEAATABUAFgAXABgAFwAWABUAEwAQAA4ACgAHAAMAAAD9//n/9v/y//D/7f/r/+r/6f/o/+n/6v/r/+3/8P/y//b/+f/9/wAAAwAHAAoADgAQABMAFQAWABcAGAAXABYAFQATABAADgAKAAcAAwAAAP3/+f/2//L/8P/t/+v/6v/p/+j/6f/q/+v/7f/w//L/9v/5//3/AAADAAcACgAOABAAEwAVABYAFwAYABcAFgAVABMAEAAOAAoABwADAAAA/f/5//b/8v/w/+3/6//q/+n/6P/p/+r/6//t//D/8v/2//n//f8AAAMABwAKAA4AEAATABUAFgAXABgAFwAWABUAEwAQAA4ACgAHAAMAAAD9//n/9v/y//D/7f/r/+r/6f/o/+n/6v/r/+3/8P/y//b/+f/9/wAAAwAHAAoADgAQABMAFQAWABcAGAAXABYAFQATABAADgAKAAcAAwAAAP3/+f/2//L/8P/t/+v/6v/p/+j/6f/q/+v/7f/w//L/9v/5//3/AAADAAcACgAOABAAEwAVABYAFwAYABcAFgAVABMAEAAOAAoABwADAAAA/f/5//b/8v/w/+3/6//q/+n/6P/p/+r/6//t//D/8v/2//n//f8AAAMABwAKAA4AEAATABUAFgAXABgAFwAWABUAEwAQAA4ACgAHAAMAAAD9//n/9v/y//D/7f/r/+r/6f/o/+n/6v/r/+3/8P/y//b/+f/9/wAAAwAHAAoADgAQABMAFQAWABcAGAAXABYAFQATABAADgAKAAcAAwAAAP3/+f/2//L/8P/t/+v/6v/p/+j/6f/q/+v/7f/w//L/9v/5//3/AAADAAcACgAOABAAEwAVABYAFwAYABcAFgAVABMAEAAOAAoABwADAAAA/f/5//b/8v/w/+3/6//q/+n/6P/p/+r/6//t//D/8v/2//n//f8AAAMABwAKAA4AEAATABUAFgAXABgAFwAWABUAEwAQAA4ACgAHAAMAAAD9//n/9v/y//D/7f/r/+r/6f/o/+n/6v/r/+3/8P/y//b/+f/9/wAAAwAHAAoADgAQABMAFQAWABcAGAAXABYAFQATABAADgAKAAcAAwAAAP3/+f/2//L/8P/t/+v/6v/p/+j/6f/q/+v/7f/w//L/9v/5//3/AAADAAcACgAOABAAEwAVABYAFwAYABcAFgAVABMAEAAOAAoABwADAAAA/f/5//b/8v/w/+3/6//q/+n/6P/p/+r/6//t//D/8v/2//n//f8AAAMABwAKAA4AEAATABUAFgAXABgAFwAWABUAEwAQAA4ACgAHAAMAAAD9//n/9v/y//D/7f/r/+r/6f/o/+n/6v/r/+3/8P/y//b/+f/9/wAAAwAHAAoADgAQABMAFQAWABcAGAAXABYAFQATABAADgAKAAcAAwAAAP3/+f/2//L/8P/t/+v/6v/p/+j/6f/q/+v/7f/w//L/9v/5//3/AAADAAcACgAOABAAEwAVABYAFwAYABcAFgAVABMAEAAOAAoABwADAAAA/f/5//b/8v/w/+3/6//q/+n/6P/p/+r/6//t//D/8v/2//n//f8AAAMABwAKAA4AEAATABUAFgAXABgAFwAWABUAEwAQAA4ACgAHAAMAAAD9//n/9v/y//D/7f/r/+r/6f/o/+n/6v/r/+3/8P/y//b/+f/9/wAAAwAHAAoADgAQABMAFQAWABcAGAAXABYAFQATABAADgAKAAcAAwAAAP3/+f/2//L/8P/t/+v/6v/p/+j/6f/q/+v/7f/w//L/9v/5//3/AAADAAcACgAOABAAEwAVABYAFwAYABcAFgAVABMAEAAOAAoABwADAAAA/f/5//b/8v/w/+3/6//q/+n/6P/p/+r/6//t//D/8v/2//n//f8AAAMABwAKAA4AEAATABUAFgAXABgAFwAWABUAEwAQAA4ACgAHAAMAAAD9//n/9v/y//D/7f/r/+r/6f/o/+n/6v/r/+3/8P/y//b/+f/9/wAAAwAHAAoADgAQABMAFQAWABcAGAAXABYAFQATABAADgAKAAcAAwAAAP3/+f/2//L/8P/t/+v/6v/p/+j/6f/q/+v/7f/w//L/9v/5//3/AAADAAcACgAOABAAEwAVABYAFwAYABcAFgAVABMAEAAOAAoABwADAAAA/f/5//b/8v/w/+3/6//q/+n/6P/p/+r/6//t//D/8v/2//n//f8AAAMABwAKAA4AEAATABUAFgAXABgAFwAWABUAEwAQAA4ACgAHAAMAAAD9//n/9v/y//D/7f/r/+r/6f/o/+n/6v/r/+3/8P/y//b/+f/9/wAAAwAHAAoADgAQABMAFQAWABcAGAAXABYAFQATABAADgAKAAcAAwAAAP3/+f/2//L/8P/t/+v/6v/p/+j/6f/q/+v/7f/w//L/9v/5//3/AAADAAcACgAOABAAEwAVABYAFwAYABcAFgAVABMAEAAOAAoABwADAAAA/f/5//b/8v/w/+3/6//q/+n/6P/p/+r/6//t//D/8v/2//n//f8AAAMABwAKAA4AEAATABUAFgAXABgAFwAWABUAEwAQAA4ACgAHAAMAAAD9//n/9v/y//D/7f/r/+r/6f/o/+n/6v/r/+3/8P/y//b/+f/9/wAAAwAHAAoADgAQABMAFQAWABcAGAAXABYAFQATABAADgAKAAcAAwAAAP3/+f/2//L/8P/t/+v/6v/p/+j/6f/q/+v/7f/w//L/9v/5//3/AAADAAcACgAOABAAEwAVABYAFwAYABcAFgAVABMAEAAOAAoABwADAAAA/f/5//b/8v/w/+3/6//q/+n/6P/p/+r/6//t//D/8v/2//n//f8AAAMABwAKAA4AEAATABUAFgAXABgAFwAWABUAEwAQAA4ACgAHAAMAAAD9//n/9v/y//D/7f/r/+r/6f/o/+n/6v/r/+3/8P/y//b/+f/9/wAAAwAHAAoADgAQABMAFQAWABcAGAAXABYAFQATABAADgAKAAcAAwAAAP3/+f/2//L/8P/t/+v/6v/p/+j/6f/q/+v/7f/w//L/9v/5//3/AAADAAcACgAOABAAEwAVABYAFwAYABcAFgAVABMAEAAOAAoABwADAAAA/f/5//b/8v/w/+3/6//q/+n/6P/p/+r/6//t//D/8v/2//n//f8AAAMABwAKAA4AEAATABUAFgAXABgAFwAWABUAEwAQAA4ACgAHAAMAAAD9//n/9v/y//D/7f/r/+r/6f/o/+n/6v/r/+3/8P/y//b/+f/9/wAAAwAHAAoADgAQABMAFQAWABcAGAAXABYAFQATABAADgAKAAcAAwAAAP3/+f/2//L/8P/t/+v/6v/p/+j/6f/q/+v/7f/w//L/9v/5//3/AAADAAcACgAOABAAEwAVABYAFwAYABcAFgAVABMAEAAOAAoABwADAAAA/f/5//b/8v/w/+3/6//q/+n/6P/p/+r/6//t//D/8v/2//n//f8AAAMABwAKAA4AEAATABUAFgAXABgAFwAWABUAEwAQAA4ACgAHAAMAAAD9//n/9v/y//D/7f/r/+r/6f/o/+n/6v/r/+3/8P/y//b/+f/9/wAAAwAHAAoADgAQABMAFQAWABcAGAAXABYAFQATABAADgAKAAcAAwAAAP3/+f/2//L/8P/t/+v/6v/p/+j/6f/q/+v/7f/w//L/9v/5//3/AAADAAcACgAOABAAEwAVABYAFwAYABcAFgAVABMAEAAOAAoABwADAAAA/f/5//b/8v/w/+3/6//q/+n/6P/p/+r/6//t//D/8v/2//n//f8AAAMABwAKAA4AEAATABUAFgAXABgAFwAWABUAEwAQAA4ACgAHAAMAAAD9//n/9v/y//D/7f/r/+r/6f/o/+n/6v/r/+3/8P/y//b/+f/9/wAAAwAHAAoADgAQABMAFQAWABcAGAAXABYAFQATABAADgAKAAcAAwAAAP3/+f/2//L/8P/t/+v/6v/p/+j/6f/q/+v/7f/w//L/9v/5//3/AAADAAcACgAOABAAEwAVABYAFwAYABcAFgAVABMAEAAOAAoABwADAAAA/f/5//b/8v/w/+3/6//q/+n/6P/p/+r/6//t//D/8v/2//n//f8AAAMABwAKAA4AEAATABUAFgAXABgAFwAWABUAEwAQAA4ACgAHAAMAAAD9//n/9v/y//D/7f/r/+r/6f/o/+n/6v/r/+3/8P/y//b/+f/9/wAAAwAHAAoADgAQABMAFQAWABcAGAAXABYAFQATABAADgAKAAcAAwAAAP3/+f/2//L/8P/t/+v/6v/p/+j/6f/q/+v/7f/w//L/9v/5//3/AAADAAcACgAOABAAEwAVABYAFwAYABcAFgAVABMAEAAOAAoABwADAAAA/f/5//b/8v/w/+3/6//q/+n/6P/p/+r/6//t//D/8v/2//n//f8AAAMABwAKAA4AEAATABUAFgAXABgAFwAWABUAEwAQAA4ACgAHAAMAAAD9//n/9v/y//D/7f/r/+r/6f/o/+n/6v/r/+3/8P/y//b/+f/9/wAAAwAHAAoADgAQABMAFQAWABcAGAAXABYAFQATABAADgAKAAcAAwAAAP3/+f/2//L/8P/t/+v/6v/p/+j/6f/q/+v/7f/w//L/9v/5//3/AAADAAcACgAOABAAEwAVABYAFwAYABcAFgAVABMAEAAOAAoABwADAAAA/f/5//b/8v/w/+3/6//q/+n/6P/p/+r/6//t//D/8v/2//n//f8AAAMABwAKAA4AEAATABUAFgAXABgAFwAWABUAEwAQAA4ACgAHAAMAAAD9//n/9v/y//D/7f/r/+r/6f/o/+n/6v/r/+3/8P/y//b/+f/9/wAAAwAHAAoADgAQABMAFQAWABcAGAAXABYAFQATABAADgAKAAcAAwAAAP3/+f/2//L/8P/t/+v/6v/p/+j/6f/q/+v/7f/w//L/9v/5//3/AAADAAcACgAOABAAEwAVABYAFwAYABcAFgAVABMAEAAOAAoABwADAAAA/f/5//b/8v/w/+3/6//q/+n/6P/p/+r/6//t//D/8v/2//n//f8AAAMABwAKAA4AEAATABUAFgAXABgAFwAWABUAEwAQAA4ACgAHAAMAAAD9//n/9v/y//D/7f/r/+r/6f/o/+n/6v/r/+3/8P/y//b/+f/9/wAAAwAHAAoADgAQABMAFQAWABcAGAAXABYAFQATABAADgAKAAcAAwAAAP3/+f/2//L/8P/t/+v/6v/p/+j/6f/q/+v/7f/w//L/9v/5//3/AAADAAcACgAOABAAEwAVABYAFwAYABcAFgAVABMAEAAOAAoABwADAAAA/f/5//b/8v/w/+3/6//q/+n/6P/p/+r/6//t//D/8v/2//n//f8AAAMABwAKAA4AEAATABUAFgAXABgAFwAWABUAEwAQAA4ACgAHAAMAAAD9//n/9v/y//D/7f/r/+r/6f/o/+n/6v/r/+3/8P/y//b/+f/9/wAAAwAHAAoADgAQABMAFQAWABcAGAAXABYAFQATABAADgAKAAcAAwAAAP3/+f/2//L/8P/t/+v/6v/p/+j/6f/q/+v/7f/w//L/9v/5//3/AAADAAcACgAOABAAEwAVABYAFwAYABcAFgAVABMAEAAOAAoABwADAAAA/f/5//b/8v/w/+3/6//q/+n/6P/p/+r/6//t//D/8v/2//n//f8AAAMABwAKAA4AEAATABUAFgAXABgAFwAWABUAEwAQAA4ACgAHAAMAAAD9//n/9v/y//D/7f/r/+r/6f/o/+n/6v/r/+3/8P/y//b/+f/9/wAAAwAHAAoADgAQABMAFQAWABcAGAAXABYAFQATABAADgAKAAcAAwAAAP3/+f/2//L/8P/t/+v/6v/p/+j/6f/q/+v/7f/w//L/9v/5//3/AAADAAcACgAOABAAEwAVABYAFwAYABcAFgAVABMAEAAOAAoABwADAAAA/f/5//b/8v/w/+3/6//q/+n/6P/p/+r/6//t//D/8v/2//n//f8AAAMABwAKAA4AEAATABUAFgAXABgAFwAWABUAEwAQAA4ACgAHAAMAAAD9//n/9v/y//D/7f/r/+r/6f/o/+n/6v/r/+3/8P/y//b/+f/9/wAAAwAHAAoADgAQABMAFQAWABcAGAAXABYAFQATABAADgAKAAcAAwAAAP3/+f/2//L/8P/t/+v/6v/p/+j/6f/q/+v/7f/w//L/9v/5//3/AAADAAcACgAOABAAEwAVABYAFwAYABcAFgAVABMAEAAOAAoABwADAAAA/f/5//b/8v/w/+3/6//q/+n/6P/p/+r/6//t//D/8v/2//n//f8AAAMABwAKAA4AEAATABUAFgAXABgAFwAWABUAEwAQAA4ACgAHAAMAAAD9//n/9v/y//D/7f/r/+r/6f/o/+n/6v/r/+3/8P/y//b/+f/9/wAAAwAHAAoADgAQABMAFQAWABcAGAAXABYAFQATABAADgAKAAcAAwAAAP3/+f/2//L/8P/t/+v/6v/p/+j/6f/q/+v/7f/w//L/9v/5//3/AAADAAcACgAOABAAEwAVABYAFwAYABcAFgAVABMAEAAOAAoABwADAAAA/f/5//b/8v/w/+3/6//q/+n/6P/p/+r/6//t//D/8v/2//n//f8AAAMABwAKAA4AEAATABUAFgAXABgAFwAWABUAEwAQAA4ACgAHAAMAAAD9//n/9v/y//D/7f/r/+r/6f/o/+n/6v/r/+3/8P/y//b/+f/9/wAAAwAHAAoADgAQABMAFQAWABcAGAAXABYAFQATABAADgAKAAcAAwAAAP3/+f/2//L/8P/t/+v/6v/p/+j/6f/q/+v/7f/w//L/9v/5//3/AAADAAcACgAOABAAEwAVABYAFwAYABcAFgAVABMAEAAOAAoABwADAAAA/f/5//b/8v/w/+3/6//q/+n/6P/p/+r/6//t//D/8v/2//n//f8AAAMABwAKAA4AEAATABUAFgAXABgAFwAWABUAEwAQAA4ACgAHAAMAAAD9//n/9v/y//D/7f/r/+r/6f/o/+n/6v/r/+3/8P/y//b/+f/9/wAAAwAHAAoADgAQABMAFQAWABcAGAAXABYAFQATABAADgAKAAcAAwAAAP3/+f/2//L/8P/t/+v/6v/p/+j/6f/q/+v/7f/w//L/9v/5//3/AAADAAcACgAOABAAEwAVABYAFwAYABcAFgAVABMAEAAOAAoABwADAAAA/f/5//b/8v/w/+3/6//q/+n/6P/p/+r/6//t//D/8v/2//n//f8AAAMABwAKAA4AEAATABUAFgAXABgAFwAWABUAEwAQAA4ACgAHAAMAAAD9//n/9v/y//D/7f/r/+r/6f/o/+n/6v/r/+3/8P/y//b/+f/9/wAAAwAHAAoADgAQABMAFQAWABcAGAAXABYAFQATABAADgAKAAcAAwAAAP3/+f/2//L/8P/t/+v/6v/p/+j/6f/q/+v/7f/w//L/9v/5//3/AAADAAcACgAOABAAEwAVABYAFwAYABcAFgAVABMAEAAOAAoABwADAAAA/f/5//b/8v/w/+3/6//q/+n/6P/p/+r/6//t//D/8v/2//n//f8AAAMABwAKAA4AEAATABUAFgAXABgAFwAWABUAEwAQAA4ACgAHAAMAAAD9//n/9v/y//D/7f/r/+r/6f/o/+n/6v/r/+3/8P/y//b/+f/9/wAAAwAHAAoADgAQABMAFQAWABcAGAAXABYAFQATABAADgAKAAcAAwAAAP3/+f/2//L/8P/t/+v/6v/p/+j/6f/q/+v/7f/w//L/9v/5//3/AAADAAcACgAOABAAEwAVABYAFwAYABcAFgAVABMAEAAOAAoABwADAAAA/f/5//b/8v/w/+3/6//q/+n/6P/p/+r/6//t//D/8v/2//n//f8AAAMABwAKAA4AEAATABUAFgAXABgAFwAWABUAEwAQAA4ACgAHAAMAAAD9//n/9v/y//D/7f/r/+r/6f/o/+n/6v/r/+3/8P/y//b/+f/9/wAAAwAHAAoADgAQABMAFQAWABcAGAAXABYAFQATABAADgAKAAcAAwAAAP3/+f/2//L/8P/t/+v/6v/p/+j/6f/q/+v/7f/w//L/9v/5//3/AAADAAcACgAOABAAEwAVABYAFwAYABcAFgAVABMAEAAOAAoABwADAAAA/f/5//b/8v/w/+3/6//q/+n/6P/p/+r/6//t//D/8v/2//n//f8AAAMABwAKAA4AEAATABUAFgAXABgAFwAWABUAEwAQAA4ACgAHAAMAAAD9//n/9v/y//D/7f/r/+r/6f/o/+n/6v/r/+3/8P/y//b/+f/9/wAAAwAHAAoADgAQABMAFQAWABcAGAAXABYAFQATABAADgAKAAcAAwAAAP3/+f/2//L/8P/t/+v/6v/p/+j/6f/q/+v/7f/w//L/9v/5//3/AAADAAcACgAOABAAEwAVABYAFwAYABcAFgAVABMAEAAOAAoABwADAAAA/f/5//b/8v/w/+3/6//q/+n/6P/p/+r/6//t//D/8v/2//n//f8AAAMABwAKAA4AEAATABUAFgAXABgAFwAWABUAEwAQAA4ACgAHAAMAAAD9//n/9v/y//D/7f/r/+r/6f/o/+n/6v/r/+3/8P/y//b/+f/9/wAAAwAHAAoADgAQABMAFQAWABcAGAAXABYAFQATABAADgAKAAcAAwAAAP3/+f/2//L/8P/t/+v/6v/p/+j/6f/q/+v/7f/w//L/9v/5//3/AAADAAcACgAOABAAEwAVABYAFwAYABcAFgAVABMAEAAOAAoABwADAAAA/f/5//b/8v/w/+3/6//q/+n/6P/p/+r/6//t//D/8v/2//n//f8AAAMABwAKAA4AEAATABUAFgAXABgAFwAWABUAEwAQAA4ACgAHAAMAAAD9//n/9v/y//D/7f/r/+r/6f/o/+n/6v/r/+3/8P/y//b/+f/9/wAAAwAHAAoADgAQABMAFQAWABcAGAAXABYAFQATABAADgAKAAcAAwAAAP3/+f/2//L/8P/t/+v/6v/p/+j/6f/q/+v/7f/w//L/9v/5//3/AAADAAcACgAOABAAEwAVABYAFwAYABcAFgAVABMAEAAOAAoABwADAAAA/f/5//b/8v/w/+3/6//q/+n/6P/p/+r/6//t//D/8v/2//n//f8AAAMABwAKAA4AEAATABUAFgAXABgAFwAWABUAEwAQAA4ACgAHAAMAAAD9//n/9v/y//D/7f/r/+r/6f/o/+n/6v/r/+3/8P/y//b/+f/9/w==");
+audioFondo.loop = true;
+function mantenerFondo() {{
+  const promesa = audioFondo.play();
+  if (promesa && promesa.catch) promesa.catch(() => {{}});
+}}
+function pararFondo() {{ audioFondo.pause(); }}
+function sesionMultimedia(t, estado) {{
+  if (!("mediaSession" in navigator)) return;
+  try {{
+    navigator.mediaSession.metadata = new MediaMetadata({{
+      title: t.querySelector("h2").textContent,
+      artist: t.dataset.canal,
+      artwork: [{{ src: "https://i.ytimg.com/vi/" + t.dataset.id +
+                        "/hqdefault.jpg",
+                   sizes: "480x360", type: "image/jpeg" }}]
+    }});
+    navigator.mediaSession.playbackState = estado;
+    navigator.mediaSession.setActionHandler("play", () => {{
+      t._pausaManual = false; t._pausadoPorUsuario = false;
+      mantenerFondo();
+      if (t._reproductor && t._reproductor.playVideo)
+        t._reproductor.playVideo();
+    }});
+    navigator.mediaSession.setActionHandler("pause", () => {{
+      t._pausaManual = true; t._pausadoPorUsuario = true;
+      if (t._reproductor && t._reproductor.pauseVideo)
+        t._reproductor.pauseVideo();
+      pararFondo();
+    }});
+    navigator.mediaSession.setActionHandler("seekbackward", () => {{
+      if (t._reproductor && t._reproductor.seekTo)
+        t._reproductor.seekTo(
+          Math.max(0, t._reproductor.getCurrentTime() - 10), true);
+    }});
+    navigator.mediaSession.setActionHandler("seekforward", () => {{
+      if (t._reproductor && t._reproductor.seekTo)
+        t._reproductor.seekTo(t._reproductor.getCurrentTime() + 10, true);
+    }});
+  }} catch (e) {{}}
+}}
+function intentarSeguirEnFondo(t) {{
+  t._intentosFondo = (t._intentosFondo || 0) + 1;
+  if (t._intentosFondo > 5) {{ pararFondo(); return; }}
+  setTimeout(() => {{
+    if (document.hidden && tarjetaReproduciendo === t &&
+        !t._pausaManual && t._reproductor &&
+        t._reproductor.getPlayerState &&
+        t._reproductor.getPlayerState() === YT.PlayerState.PAUSED)
+      t._reproductor.playVideo();
+  }}, 600);
+}}
 
 let apiLista = null;
 function cargarApi() {{
@@ -295,20 +370,21 @@ function reproducir(t) {{
     reproductor = t._reproductor || null;
     if (t._pausadoPorCambio && reproductor && reproductor.playVideo) {{
       t._pausadoPorCambio = false;
-      if (reproductor.setPlaybackRate)
-        reproductor.setPlaybackRate(parseFloat(selectorVelocidad.value));
+      aplicarVelocidad(reproductor);
+      mantenerFondo();
       reproductor.playVideo();
     }}
     return;
   }}
+  mantenerFondo();
   mini.innerHTML = '<div id="reproductor-' + id + '"></div>';
   cargarApi().then(() => {{
     t._reproductor = new YT.Player("reproductor-" + id, {{
-      host: "https://www.youtube-nocookie.com",
+      host: "https://www.youtube.com",
       videoId: id,
       playerVars: {{ autoplay: 0, rel: 0, start: Math.floor(puntos[id] || 0) }},
       events: {{ onReady: e => {{
-        e.target.setPlaybackRate(parseFloat(selectorVelocidad.value));
+        aplicarVelocidad(e.target);
         if (tarjetaReproduciendo === t && !t._pausadoPorUsuario)
           e.target.playVideo();
         else if (tarjetaReproduciendo !== t) {{
@@ -319,14 +395,48 @@ function reproducir(t) {{
         // reproducción no desaparece en ese momento aunque esté
         // activado ocultar reproducidos; se ocultará al poner otro
         // vídeo o recargar la página.
-        if (e.data === YT.PlayerState.PLAYING) t._pausadoPorUsuario = false;
+        if (e.data === YT.PlayerState.PLAYING) {{
+          t._pausadoPorUsuario = false;
+          t._pausaManual = false;
+          t._sonando = true;
+          t._intentosFondo = 0;
+          // Al reanudar tras una pausa YouTube a veces vuelve a 1x:
+          // la velocidad del selector se reaplica en cuanto suena.
+          aplicarVelocidad(e.target);
+          mantenerFondo();
+          sesionMultimedia(t, "playing");
+        }}
         if (e.data === YT.PlayerState.PAUSED) {{
+          const estabaSonando = t._sonando;
+          t._sonando = false;
           guardarPunto(id, e.target.getCurrentTime(), e.target.getDuration());
-          if (!t._pausadoPorCambio) t._pausadoPorUsuario = true;
+          if (document.hidden && estabaSonando &&
+              tarjetaReproduciendo === t && !t._pausaManual &&
+              !t._pausadoPorCambio) {{
+            // Pausa automática al apagar la pantalla o salir de Brave,
+            // no del usuario: intentar que siga sonando en fondo.
+            sesionMultimedia(t, "playing");
+            intentarSeguirEnFondo(t);
+          }} else {{
+            if (!t._pausadoPorCambio) t._pausadoPorUsuario = true;
+            if (tarjetaReproduciendo === t) {{
+              pararFondo();
+              sesionMultimedia(t, "paused");
+            }}
+          }}
         }}
         if (e.data === YT.PlayerState.ENDED) {{
+          t._sonando = false;
+          if (tarjetaReproduciendo === t) {{
+            pararFondo();
+            sesionMultimedia(t, "none");
+          }}
           borrarPunto(id); vistos.add(id); guardar();
         }}
+      }}, onPlaybackRateChange: e => {{
+        // Si el reproductor cambia la velocidad por su cuenta (al
+        // reanudar, al cambiar de calidad...), vuelve la del selector.
+        aplicarVelocidad(e.target);
       }} }}
     }});
     if (tarjetaReproduciendo === t) reproductor = t._reproductor;
@@ -345,6 +455,16 @@ document.querySelectorAll(".video").forEach(t => {{
     reproducir(t);
     const mini = t.querySelector(".mini");
     if (mini.requestFullscreen) mini.requestFullscreen();
+  }});
+  t.querySelector(".en-youtube").addEventListener("click", () => {{
+    // En la página de YouTube la reproducción en segundo plano de
+    // Brave sí funciona con la pantalla apagada. Se guarda el punto
+    // antes de salir y se abre ahí mismo; al volver con «atrás» la
+    // página sigue como estaba.
+    if (tarjetaReproduciendo === t) guardarPuntoActual();
+    const punto = Math.floor(puntos[id] || 0);
+    location.href = "https://www.youtube.com/watch?v=" + id +
+      (punto > 10 ? "&t=" + punto + "s" : "");
   }});
 }});
 const botonOrden = document.getElementById("orden");
@@ -379,8 +499,22 @@ function guardarPuntoActual() {{
 setInterval(() => {{
   const t = tarjetaReproduciendo;
   if (t && t._reproductor && t._reproductor.getPlayerState &&
-      t._reproductor.getPlayerState() === YT.PlayerState.PLAYING)
+      t._reproductor.getPlayerState() === YT.PlayerState.PLAYING) {{
     guardarPuntoActual();
+    aplicarVelocidad(t._reproductor);
+    if ("mediaSession" in navigator &&
+        navigator.mediaSession.setPositionState) {{
+      try {{
+        navigator.mediaSession.setPositionState({{
+          duration: t._reproductor.getDuration() || 0,
+          position: Math.min(t._reproductor.getCurrentTime() || 0,
+                             t._reproductor.getDuration() || 0),
+          playbackRate: t._reproductor.getPlaybackRate
+            ? t._reproductor.getPlaybackRate() : 1
+        }});
+      }} catch (e) {{}}
+    }}
+  }}
 }}, 5000);
 window.addEventListener("pagehide", guardarPuntoActual);
 document.addEventListener("visibilitychange", () => {{
@@ -406,6 +540,8 @@ TARJETA = """<article class="video" data-id="{id}" data-canal="{canal}">
     <div class="meta">{canal} · {fecha} <span class="punto"></span></div>
     <button type="button" class="visto-btn">Marcar como visto</button>
     <button type="button" class="completa">Pantalla completa</button>
+    <button type="button" class="en-youtube"
+      title="Abre el vídeo en YouTube, donde Brave sigue sonando con la pantalla apagada">Abrir en YouTube</button>
   </div>
 </article>"""
 
