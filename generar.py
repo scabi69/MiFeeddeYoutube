@@ -156,6 +156,7 @@ PLANTILLA = """<!DOCTYPE html>
   .video h2 {{ font-size: .98rem; margin: 0 0 .35rem; line-height: 1.35; }}
   .video .meta {{ color: #aaa; font-size: .85rem; }}
   .video .punto {{ color: #9cf; }}
+  .video .duracion {{ color: #ccc; }}
   .video button {{ margin-top: .55rem; background: #333; color: #eee; border: 0;
                    border-radius: 6px; padding: .35rem .7rem; cursor: pointer; }}
   .video.visto {{ background: #141414; box-shadow: inset 0 0 0 1px #2c2c2c; }}
@@ -225,6 +226,23 @@ function formatoPunto(segundos) {{
         sg = String(Math.floor(segundos % 60)).padStart(2, "0");
   return h ? h + ":" + String(m).padStart(2, "0") + ":" + sg : m + ":" + sg;
 }}
+// Duración total de cada vídeo (id -> segundos). El RSS de YouTube no
+// la incluye: la averigua el navegador con un reproductor oculto que
+// va preparando los vídeos sin reproducirlos (cueVideoById) y se
+// recuerda aquí para no volver a preguntarla.
+const duraciones = JSON.parse(
+  localStorage.getItem("videos-duracion") || "{{}}");
+function guardarDuraciones() {{
+  localStorage.setItem("videos-duracion", JSON.stringify(duraciones));
+}}
+function anotarDuracion(id, segundos) {{
+  segundos = Math.floor(segundos || 0);
+  if (segundos > 0 && duraciones[id] !== segundos) {{
+    duraciones[id] = segundos;
+    guardarDuraciones();
+    actualizar();
+  }}
+}}
 function actualizar() {{
   document.body.classList.toggle("ocultar-vistos", ocultar.checked);
   localStorage.setItem("ocultar-vistos", ocultar.checked ? "1" : "0");
@@ -236,6 +254,9 @@ function actualizar() {{
     const visto = vistos.has(t.dataset.id);
     t.classList.toggle("visto", visto);
     t.querySelector(".visto-btn").textContent = visto ? "Marcar como no visto" : "Marcar como visto";
+    const duracion = duraciones[t.dataset.id];
+    t.querySelector(".duracion").textContent =
+      duracion ? "· " + formatoPunto(duracion) + " " : "";
     const punto = puntos[t.dataset.id];
     t.querySelector(".punto").textContent =
       punto ? "· seguir en " + formatoPunto(punto) : "";
@@ -424,6 +445,7 @@ function reproducir(t) {{
           // Al reanudar tras una pausa YouTube a veces vuelve a 1x:
           // la velocidad del selector se reaplica en cuanto suena.
           aplicarVelocidad(e.target);
+          anotarDuracion(id, e.target.getDuration());
           mantenerFondo();
           sesionMultimedia(t, "playing");
         }}
@@ -542,6 +564,51 @@ window.addEventListener("pagehide", guardarPuntoActual);
 document.addEventListener("visibilitychange", () => {{
   if (document.hidden) guardarPuntoActual();
 }});
+// Medidor de duraciones: un reproductor oculto que prepara (sin
+// reproducir) los vídeos cuya duración aún no se conoce, uno a uno,
+// y anota cuánto duran. Con la caché de arriba, en visitas siguientes
+// solo pregunta por los vídeos nuevos.
+function medirDuraciones() {{
+  const pendientes = [...document.querySelectorAll(".video")]
+    .map(t => t.dataset.id).filter(id => !duraciones[id]);
+  if (!pendientes.length) return;
+  const hueco = document.createElement("div");
+  hueco.style.cssText = "position:absolute;width:1px;height:1px;" +
+    "opacity:0;pointer-events:none;overflow:hidden";
+  hueco.innerHTML = '<div id="medidor"></div>';
+  document.body.appendChild(hueco);
+  cargarApi().then(() => {{
+    let indice = 0, temporizador = null, medidor = null;
+    function siguiente() {{
+      clearTimeout(temporizador);
+      if (indice >= pendientes.length) {{
+        if (medidor && medidor.destroy) medidor.destroy();
+        hueco.remove();
+        return;
+      }}
+      const id = pendientes[indice++];
+      // Si un vídeo no responde, se salta y se sigue con el siguiente.
+      temporizador = setTimeout(siguiente, 5000);
+      medidor.cueVideoById(id);
+    }}
+    medidor = new YT.Player("medidor", {{
+      host: "https://www.youtube.com",
+      playerVars: {{ autoplay: 0, rel: 0 }},
+      events: {{ onReady: siguiente,
+        onStateChange: e => {{
+          if (e.data === YT.PlayerState.CUED) {{
+            const datos = e.target.getVideoData
+              ? e.target.getVideoData() : null;
+            if (datos && datos.video_id)
+              anotarDuracion(datos.video_id, e.target.getDuration());
+            setTimeout(siguiente, 120);
+          }}
+        }},
+        onError: () => setTimeout(siguiente, 120) }}
+    }});
+  }});
+}}
+
 // Fuera los puntos de vídeos que ya no están en la lista.
 const idsEnPagina = new Set(
   [...document.querySelectorAll(".video")].map(t => t.dataset.id));
@@ -549,7 +616,12 @@ Object.keys(puntos).forEach(id => {{
   if (!idsEnPagina.has(id)) delete puntos[id];
 }});
 guardarPuntos();
+Object.keys(duraciones).forEach(id => {{
+  if (!idsEnPagina.has(id)) delete duraciones[id];
+}});
+guardarDuraciones();
 actualizar();
+medirDuraciones();
 </script>
 </body>
 </html>
@@ -559,7 +631,7 @@ TARJETA = """<article class="video" data-id="{id}" data-canal="{canal}">
   <div class="mini"><img loading="lazy" src="{miniatura}" alt=""><span class="play">▶</span></div>
   <div class="info">
     <h2>{titulo}</h2>
-    <div class="meta">{canal} · {fecha} <span class="punto"></span></div>
+    <div class="meta">{canal} · {fecha} <span class="duracion"></span><span class="punto"></span></div>
     <button type="button" class="visto-btn">Marcar como visto</button>
     <button type="button" class="completa">Pantalla completa</button>
     <button type="button" class="en-youtube"
@@ -584,6 +656,7 @@ def videos_anteriores():
         r'<img[^>]+src="(?P<miniatura>[^"]*)".*?'
         r"<h2>(?P<titulo>.*?)</h2>\s*"
         r'<div class="meta">.*? · (?P<fecha>[^<]+?)\s*'
+        r'(?:<span class="duracion"></span>)?'
         r'(?:<span class="punto"></span>)?</div>',
         re.DOTALL,
     )
