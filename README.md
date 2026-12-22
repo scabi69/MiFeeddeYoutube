@@ -59,8 +59,10 @@ Pages. También genera un RSS combinado con todos los canales mezclados.
   YouTube no manda el selector de velocidad de esta página ni se
   actualiza el punto ni la marca de visto mientras se escucha allí.
 - Solo suena un vídeo a la vez: al reproducir otro, el anterior se pausa
-  sin perder el punto por el que iba, y se reanuda si se vuelve a él. El
-  vídeo en reproducción tampoco desaparece al cambiar de canal.
+  sin perder el punto por el que iba, y se reanuda si se vuelve a él,
+  también si el nuevo se pone desde los controles de YouTube o tras
+  cambiar de canal. El vídeo en reproducción tampoco desaparece al
+  cambiar de canal.
 
 ## Cómo se actualiza
 
@@ -193,6 +195,9 @@ siguiente automática. Los vídeos marcados como vistos no se pierden.
 - 22-12-2026: la velocidad del selector se reaplica al reanudar tras
   una pausa (YouTube a veces volvía a 1×) y si el reproductor la
   cambia por su cuenta.
+- 22-12-2026: corregido que pudieran sonar dos vídeos a la vez al
+  cambiar de canal y reproducir otro: en cuanto un vídeo empieza a
+  sonar, por la vía que sea, los demás se pausan.
 - 22-12-2026: intento de que el vídeo siga sonando con la pantalla
   apagada en Brave (audio casi silencioso de fondo, sesión multimedia
   con controles de bloqueo y reintento si YouTube pausa al ocultarse

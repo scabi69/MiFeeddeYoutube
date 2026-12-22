@@ -345,6 +345,26 @@ function cargarApi() {{
   return apiLista;
 }}
 
+// Solo suena un vídeo: si uno empieza a sonar por cualquier vía
+// (pinchando su miniatura, desde los controles de YouTube de un
+// reproductor ya creado o desde la pantalla de bloqueo), cualquier
+// otro que estuviera sonando se pausa sin perder su punto.
+function soloSuena(t) {{
+  document.querySelectorAll(".video").forEach(o => {{
+    if (o === t) return;
+    o.classList.remove("reproduciendo");
+    if (o._reproductor && o._reproductor.pauseVideo &&
+        o._reproductor.getPlayerState && window.YT &&
+        o._reproductor.getPlayerState() === YT.PlayerState.PLAYING) {{
+      o._pausadoPorCambio = true;
+      o._reproductor.pauseVideo();
+    }}
+  }});
+  t.classList.add("reproduciendo");
+  tarjetaReproduciendo = t;
+  if (t._reproductor) reproductor = t._reproductor;
+}}
+
 function reproducir(t) {{
   const id = t.dataset.id;
   // Solo suena un vídeo a la vez: al poner otro, el anterior se pausa
@@ -396,6 +416,7 @@ function reproducir(t) {{
         // activado ocultar reproducidos; se ocultará al poner otro
         // vídeo o recargar la página.
         if (e.data === YT.PlayerState.PLAYING) {{
+          soloSuena(t);
           t._pausadoPorUsuario = false;
           t._pausaManual = false;
           t._sonando = true;
@@ -498,6 +519,7 @@ function guardarPuntoActual() {{
 }}
 setInterval(() => {{
   const t = tarjetaReproduciendo;
+  if (t) soloSuena(t);
   if (t && t._reproductor && t._reproductor.getPlayerState &&
       t._reproductor.getPlayerState() === YT.PlayerState.PLAYING) {{
     guardarPuntoActual();
