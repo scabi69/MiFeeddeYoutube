@@ -124,6 +124,10 @@ PLANTILLA = """<!DOCTYPE html>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Novedades de YouTube</title>
 <link rel="alternate" type="application/rss+xml" title="Novedades de YouTube" href="feed.xml">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#111111">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
 <style>
   body {{ font-family: system-ui, sans-serif; margin: 0; background: #111; color: #eee; }}
   header {{ position: sticky; top: 0; background: #1a1a1a; padding: .8rem 1rem;
@@ -646,6 +650,10 @@ Object.keys(duraciones).forEach(id => {{
 guardarDuraciones();
 actualizar();
 medirDuraciones();
+// Service worker: sin él, el navegador solo ofrece un acceso directo;
+// con él (y el manifiesto), la página se puede instalar como app.
+if ("serviceWorker" in navigator)
+  navigator.serviceWorker.register("sw.js").catch(() => {{}});
 </script>
 </body>
 </html>
