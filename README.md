@@ -57,6 +57,14 @@ Pages. También genera un RSS combinado con todos los canales mezclados.
   un vídeo suena la página mantiene un audio casi silencioso en bucle y
   se anuncia en los controles multimedia del sistema (pantalla de
   bloqueo), y si YouTube pausa al apagar la pantalla se le pide seguir.
+  Al pausar con los auriculares o la pantalla de bloqueo, el audio de
+  fondo se para —nada suena en pausa— y la sesión multimedia queda
+  declarada en pausa, con su título y posición, reafirmándose durante
+  45 minutos para que el play de los auriculares siga llegando a la
+  página y reanude el vídeo aunque pase un rato con la pantalla
+  apagada; pasado ese tiempo la sesión se suelta sola. Si Android mata
+  Brave en segundo plano, la sesión se pierde igualmente y tocará
+  abrir la página.
   Si en el móvil no basta, cada vídeo tiene el botón **Abrir en
   YouTube**, que lo abre en YouTube en el punto guardado, donde el
   segundo plano de Brave sí actúa; se vuelve con «atrás». Ojo: en
@@ -215,5 +223,9 @@ siguiente automática. Los vídeos marcados como vistos no se pierden.
   YouTube** en cada vídeo como vía segura para el segundo plano.
 - 22-12-2026: duración total de cada vídeo junto a su fecha de
   publicación, averiguada por el navegador y recordada entre visitas.
+- 24-12-2026: al pausar con los auriculares, la sesión multimedia
+  queda declarada en pausa y se reafirma durante 45 minutos, sin audio
+  sonando, para poder reanudar con su play aunque pase un rato con la
+  pantalla apagada.
 - 24-12-2026: instalable como aplicación desde el navegador
   (manifiesto, service worker e iconos).

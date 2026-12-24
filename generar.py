@@ -312,6 +312,54 @@ function mantenerFondo() {{
   if (promesa && promesa.catch) promesa.catch(() => {{}});
 }}
 function pararFondo() {{ audioFondo.pause(); }}
+// Al pausar a mano (auriculares, pantalla de bloqueo) el audio de fondo
+// se para: nada suena en pausa. Lo que se mantiene es la sesión
+// multimedia declarada en pausa, con título y posición, reafirmada en
+// el intervalo de abajo durante un rato: si la sesión se borra o queda
+// en «none», al cabo de un rato Android la da por muerta y el play de
+// los auriculares ya no llega a la página. Pasado ese tiempo se suelta
+// sola. Si Android mata Brave en segundo plano, la sesión se pierde
+// igualmente y tocará abrir la página.
+let temporizadorFondo = null;
+let sesionPausadaHasta = 0;
+let momentoPausaSesion = 0;
+function mantenerSesionEnPausa() {{
+  momentoPausaSesion = Date.now();
+  sesionPausadaHasta = Date.now() + 45 * 60 * 1000;
+  pararFondo();
+  clearTimeout(temporizadorFondo);
+  temporizadorFondo = setTimeout(() => {{
+    sesionPausadaHasta = 0;
+    pararFondo();
+    if ("mediaSession" in navigator) {{
+      try {{ navigator.mediaSession.playbackState = "none"; }}
+      catch (e) {{}}
+    }}
+  }}, 45 * 60 * 1000);
+}}
+function cancelarSesionEnPausa() {{
+  clearTimeout(temporizadorFondo);
+  temporizadorFondo = null;
+  sesionPausadaHasta = 0;
+}}
+// Posición y duración para los controles del sistema. En pausa se
+// anuncia igual, para que la pantalla de bloqueo enseñe el punto por
+// el que iba y no dé la sesión por terminada.
+function posicionSesion(t) {{
+  if (!("mediaSession" in navigator) ||
+      !navigator.mediaSession.setPositionState) return;
+  if (!t._reproductor || !t._reproductor.getDuration) return;
+  try {{
+    const duracion = t._reproductor.getDuration() || 0;
+    if (!duracion) return;
+    navigator.mediaSession.setPositionState({{
+      duration: duracion,
+      position: Math.min(t._reproductor.getCurrentTime() || 0, duracion),
+      playbackRate: t._reproductor.getPlaybackRate
+        ? t._reproductor.getPlaybackRate() : 1
+    }});
+  }} catch (e) {{}}
+}}
 function sesionMultimedia(t, estado) {{
   if (!("mediaSession" in navigator)) return;
   try {{
@@ -325,15 +373,42 @@ function sesionMultimedia(t, estado) {{
     navigator.mediaSession.playbackState = estado;
     navigator.mediaSession.setActionHandler("play", () => {{
       t._pausaManual = false; t._pausadoPorUsuario = false;
+      t._pausadoPorCambio = false;
+      cancelarSesionEnPausa();
       mantenerFondo();
-      if (t._reproductor && t._reproductor.playVideo)
+      navigator.mediaSession.playbackState = "playing";
+      if (t._reproductor && t._reproductor.playVideo) {{
         t._reproductor.playVideo();
+        // Tras un rato en pausa con la pantalla apagada, el primer
+        // play a veces no arranca el reproductor: se reintenta un par
+        // de veces si sigue sin sonar (y no se ha vuelto a pausar).
+        [900, 2500].forEach(espera => setTimeout(() => {{
+          if (!t._pausaManual && tarjetaReproduciendo === t &&
+              t._reproductor && t._reproductor.getPlayerState &&
+              window.YT &&
+              t._reproductor.getPlayerState() !==
+                YT.PlayerState.PLAYING &&
+              t._reproductor.getPlayerState() !==
+                YT.PlayerState.BUFFERING)
+            t._reproductor.playVideo();
+        }}, espera));
+      }}
     }});
     navigator.mediaSession.setActionHandler("pause", () => {{
       t._pausaManual = true; t._pausadoPorUsuario = true;
       if (t._reproductor && t._reproductor.pauseVideo)
         t._reproductor.pauseVideo();
+      navigator.mediaSession.playbackState = "paused";
+      posicionSesion(t);
+      mantenerSesionEnPausa();
+    }});
+    navigator.mediaSession.setActionHandler("stop", () => {{
+      t._pausaManual = true; t._pausadoPorUsuario = true;
+      if (t._reproductor && t._reproductor.pauseVideo)
+        t._reproductor.pauseVideo();
+      cancelarSesionEnPausa();
       pararFondo();
+      navigator.mediaSession.playbackState = "none";
     }});
     navigator.mediaSession.setActionHandler("seekbackward", () => {{
       if (t._reproductor && t._reproductor.seekTo)
@@ -348,7 +423,14 @@ function sesionMultimedia(t, estado) {{
 }}
 function intentarSeguirEnFondo(t) {{
   t._intentosFondo = (t._intentosFondo || 0) + 1;
-  if (t._intentosFondo > 5) {{ pararFondo(); return; }}
+  if (t._intentosFondo > 5) {{
+    // YouTube no deja seguir en fondo: la sesión queda en pausa, viva,
+    // para poder reanudar con el play de los auriculares.
+    sesionMultimedia(t, "paused");
+    posicionSesion(t);
+    mantenerSesionEnPausa();
+    return;
+  }}
   setTimeout(() => {{
     if (document.hidden && tarjetaReproduciendo === t &&
         !t._pausaManual && t._reproductor &&
@@ -392,6 +474,7 @@ function soloSuena(t) {{
 
 function reproducir(t) {{
   const id = t.dataset.id;
+  cancelarSesionEnPausa();
   // Solo suena un vídeo a la vez: al poner otro, el anterior se pausa
   // (sin perder el punto por el que iba).
   if (tarjetaReproduciendo && tarjetaReproduciendo !== t &&
@@ -450,6 +533,7 @@ function reproducir(t) {{
           // la velocidad del selector se reaplica en cuanto suena.
           aplicarVelocidad(e.target);
           anotarDuracion(id, e.target.getDuration());
+          cancelarSesionEnPausa();
           mantenerFondo();
           sesionMultimedia(t, "playing");
         }}
@@ -467,14 +551,16 @@ function reproducir(t) {{
           }} else {{
             if (!t._pausadoPorCambio) t._pausadoPorUsuario = true;
             if (tarjetaReproduciendo === t) {{
-              pararFondo();
               sesionMultimedia(t, "paused");
+              posicionSesion(t);
+              mantenerSesionEnPausa();
             }}
           }}
         }}
         if (e.data === YT.PlayerState.ENDED) {{
           t._sonando = false;
           if (tarjetaReproduciendo === t) {{
+            cancelarSesionEnPausa();
             pararFondo();
             sesionMultimedia(t, "none");
           }}
@@ -550,18 +636,16 @@ setInterval(() => {{
       t._reproductor.getPlayerState() === YT.PlayerState.PLAYING) {{
     guardarPuntoActual();
     aplicarVelocidad(t._reproductor);
-    if ("mediaSession" in navigator &&
-        navigator.mediaSession.setPositionState) {{
-      try {{
-        navigator.mediaSession.setPositionState({{
-          duration: t._reproductor.getDuration() || 0,
-          position: Math.min(t._reproductor.getCurrentTime() || 0,
-                             t._reproductor.getDuration() || 0),
-          playbackRate: t._reproductor.getPlaybackRate
-            ? t._reproductor.getPlaybackRate() : 1
-        }});
-      }} catch (e) {{}}
-    }}
+    posicionSesion(t);
+  }} else if (t && sesionPausadaHasta > Date.now() &&
+             "mediaSession" in navigator) {{
+    // Sesión declarada en pausa, sin audio sonando: se reafirma el
+    // estado y la posición ante el sistema, para que no la dé por
+    // muerta ni por terminada y el play de los auriculares siga
+    // llegando aquí.
+    try {{ navigator.mediaSession.playbackState = "paused"; }}
+    catch (e) {{}}
+    posicionSesion(t);
   }}
 }}, 5000);
 window.addEventListener("pagehide", guardarPuntoActual);
