@@ -62,6 +62,12 @@ Pages. También genera un RSS combinado con todos los canales mezclados.
   segundo plano de Brave sí actúa; se vuelve con «atrás». Ojo: en
   YouTube no manda el selector de velocidad de esta página ni se
   actualiza el punto ni la marca de visto mientras se escucha allí.
+- Se puede instalar como aplicación desde el navegador (en Brave,
+  menú ⋮ → «Instalar aplicación»): abre a pantalla completa, sin barra
+  de direcciones, con su icono. Para eso van en el repositorio
+  `manifest.webmanifest`, `sw.js` y los iconos `icon-192.png` e
+  `icon-512.png`, que solo hay que subir una vez. Sin conexión abre la
+  última copia guardada de la página; con conexión, siempre la fresca.
 - Solo suena un vídeo a la vez: al reproducir otro, el anterior se pausa
   sin perder el punto por el que iba, y se reanuda si se vuelve a él,
   también si el nuevo se pone desde los controles de YouTube o tras
@@ -209,3 +215,5 @@ siguiente automática. Los vídeos marcados como vistos no se pierden.
   YouTube** en cada vídeo como vía segura para el segundo plano.
 - 22-12-2026: duración total de cada vídeo junto a su fecha de
   publicación, averiguada por el navegador y recordada entre visitas.
+- 24-12-2026: instalable como aplicación desde el navegador
+  (manifiesto, service worker e iconos).
