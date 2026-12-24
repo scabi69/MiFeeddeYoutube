@@ -5,6 +5,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Novedades de YouTube</title>
 <link rel="alternate" type="application/rss+xml" title="Novedades de YouTube" href="feed.xml">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#111111">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
 <style>
   body { font-family: system-ui, sans-serif; margin: 0; background: #111; color: #eee; }
   header { position: sticky; top: 0; background: #1a1a1a; padding: .8rem 1rem;
@@ -55,7 +59,7 @@
 <body>
 <header>
   <h1>Novedades de YouTube</h1>
-  <span class="cuando">Actualizado: 24/12/2026 01:20 CET</span>
+  <span class="cuando">Actualizado: 24/12/2026 02:54 CET</span>
   <label>Canal: <select id="canal"><option value="">Todos</option><option value="Apuntes IT">Apuntes IT</option><option value="El Bar Domótico">El Bar Domótico</option><option value="Fabián C. Barrio">Fabián C. Barrio</option><option value="Fernando Díaz Villanueva">Fernando Díaz Villanueva</option><option value="Mira Quen Fala Galego">Mira Quen Fala Galego</option><option value="SCPC Informática">SCPC Informática</option><option value="Yoyo Fernández">Yoyo Fernández</option></select></label>
   <label>Velocidad: <select id="velocidad">
     <option value="0.5">0,5×</option><option value="0.75">0,75×</option>
@@ -1626,6 +1630,10 @@ Object.keys(duraciones).forEach(id => {
 guardarDuraciones();
 actualizar();
 medirDuraciones();
+// Service worker: sin él, el navegador solo ofrece un acceso directo;
+// con él (y el manifiesto), la página se puede instalar como app.
+if ("serviceWorker" in navigator)
+  navigator.serviceWorker.register("sw.js").catch(() => {});
 </script>
 </body>
 </html>
