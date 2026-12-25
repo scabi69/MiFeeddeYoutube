@@ -648,6 +648,47 @@ setInterval(() => {{
     posicionSesion(t);
   }}
 }}, 5000);
+// Al apagar o desconectar los auriculares Bluetooth, Android pasa el
+// sonido al altavoz y el vídeo seguiría sonando por ahí. La página no
+// recibe un aviso directo, pero sí el cambio de dispositivos de audio:
+// si desaparece una salida mientras un vídeo suena, se pausa como si
+// la pausa fuera manual (sesión en pausa, sin reanudar solo). Ojo: la
+// pausa automática al ocultarse la página intenta seguir en fondo, así
+// que esta pausa se marca manual antes de pausar para que no la
+// deshaga. Si el navegador no enumera salidas, con la pantalla apagada
+// cualquier cambio de dispositivos mientras suena se toma por
+// desconexión de auriculares.
+let salidasAudio = null;
+function contarSalidas() {{
+  if (!navigator.mediaDevices || !navigator.mediaDevices.enumerateDevices)
+    return Promise.resolve(null);
+  return navigator.mediaDevices.enumerateDevices()
+    .then(ds => ds.filter(d => d.kind === "audiooutput").length)
+    .catch(() => null);
+}}
+contarSalidas().then(n => {{ salidasAudio = n; }});
+if (navigator.mediaDevices && navigator.mediaDevices.addEventListener)
+  navigator.mediaDevices.addEventListener("devicechange", () => {{
+    contarSalidas().then(n => {{
+      const antes = salidasAudio;
+      salidasAudio = n;
+      const t = tarjetaReproduciendo;
+      if (!t || !t._reproductor || !t._reproductor.getPlayerState ||
+          !window.YT ||
+          t._reproductor.getPlayerState() !== YT.PlayerState.PLAYING)
+        return;
+      const desaparecio = antes !== null && n !== null && n < antes;
+      if (desaparecio || (n === null && document.hidden)) {{
+        t._pausaManual = true;
+        t._pausadoPorUsuario = true;
+        t._intentosFondo = 99;
+        t._reproductor.pauseVideo();
+        sesionMultimedia(t, "paused");
+        posicionSesion(t);
+        mantenerSesionEnPausa();
+      }}
+    }});
+  }});
 window.addEventListener("pagehide", guardarPuntoActual);
 document.addEventListener("visibilitychange", () => {{
   if (document.hidden) guardarPuntoActual();

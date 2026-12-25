@@ -64,7 +64,14 @@ Pages. También genera un RSS combinado con todos los canales mezclados.
   página y reanude el vídeo aunque pase un rato con la pantalla
   apagada; pasado ese tiempo la sesión se suelta sola. Si Android mata
   Brave en segundo plano, la sesión se pierde igualmente y tocará
-  abrir la página.
+  abrir la página. Y al apagar o desconectar los auriculares
+  Bluetooth mientras un vídeo suena, la reproducción se pausa en vez
+  de seguir por el altavoz del móvil: la página lo detecta por el
+  cambio de dispositivos de audio y, además, una pausa que llegue con
+  la pantalla ya apagada desde hace rato se respeta como manual y no
+  se reanuda sola (solo se le pide seguir a YouTube si pausa justo al
+  apagar la pantalla o justo al reanudar). Si Brave no anuncia la
+  desconexión de ninguna manera, no podrá detectarlo.
   Si en el móvil no basta, cada vídeo tiene el botón **Abrir en
   YouTube**, que lo abre en YouTube en el punto guardado, donde el
   segundo plano de Brave sí actúa; se vuelve con «atrás». Ojo: en
@@ -229,3 +236,8 @@ siguiente automática. Los vídeos marcados como vistos no se pierden.
   pantalla apagada.
 - 24-12-2026: instalable como aplicación desde el navegador
   (manifiesto, service worker e iconos).
+- 25-12-2026: al apagar o desconectar los auriculares Bluetooth
+  mientras un vídeo suena, la reproducción se pausa en vez de seguir
+  por el altavoz del móvil. Antes, la pausa del sistema al
+  desconectarlos podía tratarse como la pausa automática de apagar la
+  pantalla y la página le pedía a YouTube seguir sonando.
