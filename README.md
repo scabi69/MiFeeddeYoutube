@@ -254,3 +254,8 @@ siguiente automática. Los vídeos marcados como vistos no se pierden.
   la lista tal como se está viendo (canal y orden elegidos),
   también con la pantalla apagada; si no queda ninguno sin ver, se
   para. La opción se recuerda entre visitas.
+- 25-12-2026: cabecera reordenada en tres líneas bajo el título:
+  actualizado (DD/MM/AA HH:MM, sin zona horaria) y contador de sin
+  ver; selector de canal (máximo media página) y velocidad; y
+  «Ocultar reproducidos», «Reproducir siguiente» y el botón
+  «Orden ↓/↑» según vayan recientes o antiguos primero.

@@ -130,8 +130,16 @@ PLANTILLA = """<!DOCTYPE html>
 <link rel="apple-touch-icon" href="icon-192.png">
 <style>
   body {{ font-family: system-ui, sans-serif; margin: 0; background: #111; color: #eee; }}
-  header {{ position: sticky; top: 0; background: #1a1a1a; padding: .8rem 1rem;
-           display: flex; gap: 1rem; align-items: center; flex-wrap: wrap; z-index: 5; }}
+  header {{ position: sticky; top: 0; background: #1a1a1a; padding: .6rem 1rem;
+           display: flex; flex-direction: column; gap: .45rem; z-index: 5; }}
+  header .fila {{ display: flex; justify-content: space-between;
+                  align-items: center; gap: 1rem; }}
+  header .fila-canal label:first-child {{ max-width: 50%; display: flex;
+                  align-items: center; gap: .4rem; }}
+  header .fila-canal select {{ max-width: 100%; min-width: 0; flex: 1 1 auto; }}
+  header .fila-checks {{ gap: .6rem; }}
+  header .check {{ display: flex; align-items: center; gap: .4rem; }}
+  header .check span {{ line-height: 1.15; }}
   header h1 {{ font-size: 1.1rem; margin: 0; }}
   header .cuando {{ color: #999; font-size: .85rem; }}
   label {{ font-size: .9rem; cursor: pointer; }}
@@ -178,17 +186,23 @@ PLANTILLA = """<!DOCTYPE html>
 <body>
 <header>
   <h1>Novedades de YouTube</h1>
-  <span class="cuando">Actualizado: {actualizado}</span>
-  <label>Canal: <select id="canal"><option value="">Todos</option>{opciones_canales}</select></label>
-  <label>Velocidad: <select id="velocidad">
-    <option value="0.5">0,5×</option><option value="0.75">0,75×</option>
-    <option value="1">1×</option><option value="1.25">1,25×</option>
-    <option value="1.5">1,5×</option><option value="1.75">1,75×</option>
-    <option value="2">2×</option></select></label>
-  <label><input type="checkbox" id="ocultar"> Ocultar reproducidos</label>
-  <label><input type="checkbox" id="siguiente"> Reproducir el siguiente al terminar</label>
-  <button type="button" id="orden">Orden: recientes primero</button>
-  <span class="cuando" id="contador"></span>
+  <div class="fila">
+    <span class="cuando">Actualizado: {actualizado}</span>
+    <span class="cuando" id="contador"></span>
+  </div>
+  <div class="fila fila-canal">
+    <label>Canal: <select id="canal"><option value="">Todos</option>{opciones_canales}</select></label>
+    <label>Velocidad: <select id="velocidad">
+      <option value="0.5">0,5×</option><option value="0.75">0,75×</option>
+      <option value="1">1×</option><option value="1.25">1,25×</option>
+      <option value="1.5">1,5×</option><option value="1.75">1,75×</option>
+      <option value="2">2×</option></select></label>
+  </div>
+  <div class="fila fila-checks">
+    <label class="check"><input type="checkbox" id="ocultar"><span>Ocultar<br>reproducidos</span></label>
+    <label class="check"><input type="checkbox" id="siguiente"><span>Reproducir<br>siguiente</span></label>
+    <button type="button" id="orden" title="Orden: recientes primero">Orden ↓</button>
+  </div>
 </header>
 <main>
 {tarjetas}
@@ -723,8 +737,9 @@ function aplicarOrden() {{
   document.querySelectorAll(".video").forEach((t, i) => {{
     t.style.order = inverso ? -i : i;
   }});
-  botonOrden.textContent = inverso ? "Orden: antiguos primero"
-                                   : "Orden: recientes primero";
+  botonOrden.textContent = inverso ? "Orden ↑" : "Orden ↓";
+  botonOrden.title = inverso ? "Orden: antiguos primero"
+                             : "Orden: recientes primero";
 }}
 if (inverso) aplicarOrden();
 botonOrden.addEventListener("click", () => {{
@@ -1027,7 +1042,7 @@ def main():
         f'<option value="{html.escape(c, quote=True)}">{html.escape(c)}</option>'
         for c in canales
     )
-    ahora = datetime.now(TZ).strftime("%d/%m/%Y %H:%M %Z")
+    ahora = datetime.now(TZ).strftime("%d/%m/%y %H:%M")
     pagina = PLANTILLA.format(actualizado=ahora, tarjetas=tarjetas, opciones_canales=opciones)
     destino = BASE / "index.html"
     # Si lo único que cambia es la hora de «Actualizado», no se reescribe:
