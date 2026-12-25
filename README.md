@@ -236,6 +236,9 @@ siguiente automática. Los vídeos marcados como vistos no se pierden.
   pantalla apagada.
 - 24-12-2026: instalable como aplicación desde el navegador
   (manifiesto, service worker e iconos).
+- 25-12-2026: al subir una versión nueva de `generar.py` (o del
+  propio workflow), la página se regenera al momento forzando la
+  actualización, sin esperar a la ejecución programada.
 - 25-12-2026: al apagar o desconectar los auriculares Bluetooth
   mientras un vídeo suena, la reproducción se pausa en vez de seguir
   por el altavoz del móvil. Antes, la pausa del sistema al
