@@ -68,7 +68,7 @@
 <header>
   <h1>Novedades de YouTube</h1>
   <div class="fila">
-    <span class="cuando">Actualizado: 25/12/26 13:04</span>
+    <span class="cuando">Actualizado: 25/12/26 13:43</span>
     <span class="cuando" id="contador"></span>
   </div>
   <div class="fila fila-canal">
@@ -1194,8 +1194,12 @@ const ocultar = document.getElementById("ocultar");
 ocultar.checked = localStorage.getItem("ocultar-vistos") === "1";
 const siguiente = document.getElementById("siguiente");
 siguiente.checked = localStorage.getItem("reproducir-siguiente") === "1";
-siguiente.addEventListener("change", () =>
-  localStorage.setItem("reproducir-siguiente", siguiente.checked ? "1" : "0"));
+siguiente.addEventListener("change", () => {
+  localStorage.setItem("reproducir-siguiente", siguiente.checked ? "1" : "0");
+  // Si se activa con un vídeo sonando, el siguiente se prepara ya.
+  if (siguiente.checked && tarjetaReproduciendo)
+    prepararSiguiente(tarjetaReproduciendo);
+});
 const selectorCanal = document.getElementById("canal");
 selectorCanal.value = localStorage.getItem("canal-elegido") || "";
 if (selectorCanal.selectedIndex < 0) selectorCanal.value = "";
@@ -1424,6 +1428,7 @@ function sesionMultimedia(t, estado) {
     });
     navigator.mediaSession.setActionHandler("pause", () => {
       t._pausaManual = true; t._pausadoPorUsuario = true;
+      t._esperandoArranque = false;
       if (t._reproductor && t._reproductor.pauseVideo)
         t._reproductor.pauseVideo();
       navigator.mediaSession.playbackState = "paused";
@@ -1432,6 +1437,7 @@ function sesionMultimedia(t, estado) {
     });
     navigator.mediaSession.setActionHandler("stop", () => {
       t._pausaManual = true; t._pausadoPorUsuario = true;
+      t._esperandoArranque = false;
       if (t._reproductor && t._reproductor.pauseVideo)
         t._reproductor.pauseVideo();
       cancelarSesionEnPausa();
@@ -1457,6 +1463,7 @@ function sesionMultimedia(t, estado) {
 function pausarComoManual(t) {
   t._pausaManual = true;
   t._pausadoPorUsuario = true;
+  t._esperandoArranque = false;
   t._intentosFondo = 99;
   if (t._reproductor && t._reproductor.pauseVideo)
     t._reproductor.pauseVideo();
@@ -1466,7 +1473,9 @@ function pausarComoManual(t) {
 }
 function intentarSeguirEnFondo(t) {
   t._intentosFondo = (t._intentosFondo || 0) + 1;
-  if (t._intentosFondo > 5) {
+  // Al vídeo que encadena tras terminar otro se le insiste más: aún
+  // no ha sonado y YouTube puede tardar en dejarlo arrancar en fondo.
+  if (t._intentosFondo > (t._esperandoArranque ? 20 : 5)) {
     // YouTube no deja seguir en fondo: la sesión queda en pausa, viva,
     // para poder reanudar con el play de los auriculares.
     sesionMultimedia(t, "paused");
@@ -1478,7 +1487,8 @@ function intentarSeguirEnFondo(t) {
     if (document.hidden && tarjetaReproduciendo === t &&
         !t._pausaManual && t._reproductor &&
         t._reproductor.getPlayerState &&
-        t._reproductor.getPlayerState() === YT.PlayerState.PAUSED)
+        [-1, YT.PlayerState.PAUSED, YT.PlayerState.CUED]
+          .includes(t._reproductor.getPlayerState()))
       t._reproductor.playVideo();
   }, 600);
 }
@@ -1538,9 +1548,102 @@ function siguienteSinVer(t) {
 // vídeo), el vídeo se pone a sonar aunque antes se hubiera pausado
 // a mano o ya hubiera llegado a su final en una reproducción
 // anterior: la opción de seguir con el siguiente manda.
+// Al acabar un vídeo de forma natural: se marca visto y, con
+// «Reproducir siguiente», se pone el siguiente sin ver. Lo llama el
+// evento de fin del reproductor, la comprobación periódica y un
+// temporizador puesto para cuando debería terminar, porque con la
+// ventana oculta o la pantalla apagada ese evento a veces no llega
+// y el encadenado se quedaba sin hacer hasta volver a la página.
+function alTerminar(t) {
+  if (t._avanceHecho) return;
+  t._avanceHecho = true;
+  t._sonando = false;
+  clearTimeout(t._temporizadorFin);
+  borrarPunto(t.dataset.id); vistos.add(t.dataset.id); guardar();
+  const proximo = siguiente.checked && tarjetaReproduciendo === t
+    ? siguienteSinVer(t) : null;
+  if (proximo) {
+    reproducir(proximo, true);
+    if (document.fullscreenElement) {
+      const miniProximo = proximo.querySelector(".mini");
+      if (miniProximo.requestFullscreen) {
+        const promesa = miniProximo.requestFullscreen();
+        if (promesa && promesa.catch) promesa.catch(() => {});
+      }
+    } else if (!document.hidden)
+      proximo.scrollIntoView({block: "center", behavior: "smooth"});
+  } else if (tarjetaReproduciendo === t) {
+    cancelarSesionEnPausa();
+    pararFondo();
+    sesionMultimedia(t, "none");
+  }
+}
+
+// Temporizador de fin: mientras un vídeo suena se programa para el
+// momento en que debería terminar (posición y velocidad actuales;
+// la comprobación periódica lo reprograma, así que buscar o cambiar
+// la velocidad lo ajusta). Si llega ese momento y el evento de fin
+// no ha llegado —ventana oculta, pantalla apagada—, se encadena
+// desde aquí. No actúa si el vídeo se pausó a mano o por fuera antes
+// de llegar al final: entonces ni marca visto ni salta.
+function programarFin(t) {
+  clearTimeout(t._temporizadorFin);
+  if (!t._reproductor || !t._reproductor.getDuration) return;
+  try {
+    const duracion = t._reproductor.getDuration() || 0;
+    if (!duracion) return;
+    const velocidad = t._reproductor.getPlaybackRate
+      ? t._reproductor.getPlaybackRate() || 1 : 1;
+    const restante = (duracion - (t._reproductor.getCurrentTime() || 0)) /
+      velocidad;
+    if (restante <= 0) return;
+    t._temporizadorFin = setTimeout(() => {
+      if (tarjetaReproduciendo !== t || t._pausaManual ||
+          t._pausadoPorUsuario || !t._reproductor ||
+          !t._reproductor.getPlayerState || !window.YT) return;
+      const estado = t._reproductor.getPlayerState();
+      const dur = t._reproductor.getDuration() || 0;
+      const posicion = t._reproductor.getCurrentTime() || 0;
+      if (estado === YT.PlayerState.ENDED ||
+          (dur > 0 && posicion >= dur - 1) ||
+          // Sin aviso de pausa y ya pasó el tiempo que quedaba: el
+          // vídeo terminó aunque el reproductor no lo haya contado.
+          (t._sonando && estado !== YT.PlayerState.PAUSED))
+        alTerminar(t);
+      else if (estado === YT.PlayerState.PLAYING ||
+               estado === YT.PlayerState.BUFFERING)
+        programarFin(t);
+    }, restante * 1000 + 2000);
+  } catch (e) {}
+}
+
+// Con «Reproducir siguiente», el reproductor del siguiente vídeo sin
+// ver se crea ya mientras suena el actual, sin reproducirlo. Así, al
+// terminar, solo hay que darle al play a un reproductor que ya
+// existe: crear uno nuevo con la ventana oculta o la pantalla
+// apagada puede quedar diferido o en pausa hasta volver a la página,
+// y el encadenado no sonaba.
+function prepararSiguiente(t) {
+  if (!siguiente.checked) return;
+  const proximo = siguienteSinVer(t);
+  if (proximo && !proximo.querySelector(".mini").querySelector("iframe")) {
+    proximo._preparado = true;
+    crearReproductor(proximo);
+  }
+}
+
 function reproducir(t, forzar) {
   const id = t.dataset.id;
-  if (forzar) { t._pausadoPorUsuario = false; t._pausaManual = false; }
+  if (forzar) { t._pausadoPorUsuario = false; t._pausaManual = false;
+                 t._avanceHecho = false;
+                 // Si YouTube pausa el vídeo que encadena por estar
+                 // en fondo, que se trate como pausa automática y se
+                 // le pida seguir, igual que al reanudar con los
+                 // auriculares. _esperandoArranque distingue ese
+                 // arranque (aún no ha sonado) de una pausa externa
+                 // posterior, que sí se respeta.
+                 t._esperandoArranque = true;
+                 t._reanudarHasta = Date.now() + 20000; }
   cancelarSesionEnPausa();
   // Solo suena un vídeo a la vez: al poner otro, el anterior se pausa
   // (sin perder el punto por el que iba).
@@ -1563,9 +1666,10 @@ function reproducir(t, forzar) {
     // reanuda donde iba y a la velocidad elegida; si ya sonaba (botón de
     // pantalla completa), no se toca.
     reproductor = t._reproductor || null;
-    if ((t._pausadoPorCambio || forzar) && reproductor &&
+    if ((t._pausadoPorCambio || t._preparado || forzar) && reproductor &&
         reproductor.playVideo) {
       t._pausadoPorCambio = false;
+      t._preparado = false;
       aplicarVelocidad(reproductor);
       mantenerFondo();
       // Si ya había llegado a su final antes, se vuelve al punto
@@ -1581,8 +1685,19 @@ function reproducir(t, forzar) {
     return;
   }
   mantenerFondo();
+  crearReproductor(t);
+}
+
+// Crea el reproductor de una tarjeta sin ponerla a sonar: si es la
+// que está en reproducción, su onReady le da al play; si es el
+// siguiente preparado, queda en pausa esperando su turno.
+function crearReproductor(t) {
+  const id = t.dataset.id;
+  const mini = t.querySelector(".mini");
+  if (mini.querySelector("iframe")) return;
   mini.innerHTML = '<div id="reproductor-' + id + '"></div>';
   cargarApi().then(() => {
+    if (t._reproductor) return;
     t._reproductor = new YT.Player("reproductor-" + id, {
       host: "https://www.youtube.com",
       videoId: id,
@@ -1605,6 +1720,8 @@ function reproducir(t, forzar) {
           t._pausaManual = false;
           t._sonando = true;
           t._intentosFondo = 0;
+          t._esperandoArranque = false;
+          t._avanceHecho = false;
           // Al reanudar tras una pausa YouTube a veces vuelve a 1x:
           // la velocidad del selector se reaplica en cuanto suena.
           aplicarVelocidad(e.target);
@@ -1612,6 +1729,8 @@ function reproducir(t, forzar) {
           cancelarSesionEnPausa();
           mantenerFondo();
           sesionMultimedia(t, "playing");
+          programarFin(t);
+          prepararSiguiente(t);
         }
         if (e.data === YT.PlayerState.PAUSED) {
           const estabaSonando = t._sonando;
@@ -1628,9 +1747,17 @@ function reproducir(t, forzar) {
           // sola.
           const recienOculta = Date.now() - momentoOcultacion < 4000;
           const reanudando = Date.now() < (t._reanudarHasta || 0);
-          if (document.hidden && estabaSonando &&
+          // El vídeo que encadena tras terminar otro aún no ha
+          // sonado cuando YouTube lo pausa por estar en fondo:
+          // también es pausa automática y se le pide seguir. Una
+          // pausa externa posterior ya lo encuentra sonando y con
+          // la página oculta desde hace rato, y se respeta.
+          const arranque = t._esperandoArranque && reanudando;
+          if (document.hidden &&
               tarjetaReproduciendo === t && !t._pausaManual &&
-              !t._pausadoPorCambio && (recienOculta || reanudando)) {
+              !t._pausadoPorCambio &&
+              ((estabaSonando && (recienOculta || reanudando)) ||
+               arranque)) {
             sesionMultimedia(t, "playing");
             intentarSeguirEnFondo(t);
           } else {
@@ -1646,34 +1773,7 @@ function reproducir(t, forzar) {
             }
           }
         }
-        if (e.data === YT.PlayerState.ENDED) {
-          t._sonando = false;
-          borrarPunto(id); vistos.add(id); guardar();
-          // Con «Reproducir el siguiente al terminar», al acabar un
-          // vídeo de forma natural se pone el siguiente sin ver de la
-          // lista tal como se está viendo (canal y orden elegidos),
-          // también con la pantalla apagada. Si no queda ninguno, se
-          // para como siempre.
-          const proximo = siguiente.checked && tarjetaReproduciendo === t
-            ? siguienteSinVer(t) : null;
-          if (proximo) {
-            reproducir(proximo, true);
-            if (document.fullscreenElement) {
-              // La pantalla completa pasa al vídeo que empieza, para
-              // no quedarse mirando el que acaba de terminar.
-              const miniProximo = proximo.querySelector(".mini");
-              if (miniProximo.requestFullscreen) {
-                const promesa = miniProximo.requestFullscreen();
-                if (promesa && promesa.catch) promesa.catch(() => {});
-              }
-            } else if (!document.hidden)
-              proximo.scrollIntoView({block: "center", behavior: "smooth"});
-          } else if (tarjetaReproduciendo === t) {
-            cancelarSesionEnPausa();
-            pararFondo();
-            sesionMultimedia(t, "none");
-          }
-        }
+        if (e.data === YT.PlayerState.ENDED) alTerminar(t);
       }, onPlaybackRateChange: e => {
         // Si el reproductor cambia la velocidad por su cuenta (al
         // reanudar, al cambiar de calidad...), vuelve la del selector.
@@ -1741,11 +1841,37 @@ function guardarPuntoActual() {
 setInterval(() => {
   const t = tarjetaReproduciendo;
   if (t) soloSuena(t);
-  if (t && t._reproductor && t._reproductor.getPlayerState &&
-      t._reproductor.getPlayerState() === YT.PlayerState.PLAYING) {
+  const estado = t && t._reproductor && t._reproductor.getPlayerState &&
+    window.YT ? t._reproductor.getPlayerState() : null;
+  if (t && t._esperandoArranque &&
+      ((window.YT && estado === YT.PlayerState.PLAYING) ||
+       Date.now() > (t._reanudarHasta || 0)))
+    t._esperandoArranque = false;
+  if (t && estado !== null && !t._esperandoArranque &&
+      (estado === YT.PlayerState.ENDED ||
+       (t._sonando && t._reproductor.getDuration &&
+        t._reproductor.getDuration() > 0 &&
+        t._reproductor.getCurrentTime() >=
+          t._reproductor.getDuration() - 1 &&
+        estado !== YT.PlayerState.PLAYING &&
+        estado !== YT.PlayerState.BUFFERING))) {
+    // El evento de fin no llegó (ventana oculta, pantalla apagada):
+    // el vídeo ya terminó según su estado o su posición, así que se
+    // marca visto y, con la opción activada, se encadena desde aquí.
+    alTerminar(t);
+  } else if (t && t._esperandoArranque && !t._pausaManual &&
+      window.YT &&
+      [-1, YT.PlayerState.PAUSED, YT.PlayerState.CUED]
+        .includes(estado)) {
+    // El vídeo que encadenó sigue sin arrancar en fondo: se le pide
+    // otra vez, hasta que suene o pase la ventana de arranque.
+    t._reproductor.playVideo();
+  } else if (t && window.YT && estado === YT.PlayerState.PLAYING) {
     guardarPuntoActual();
     aplicarVelocidad(t._reproductor);
     posicionSesion(t);
+    programarFin(t);
+    prepararSiguiente(t);
   } else if (t && sesionPausadaHasta > Date.now() &&
              "mediaSession" in navigator) {
     // Sesión declarada en pausa, sin audio sonando: se reafirma el
