@@ -31,6 +31,11 @@ Pages. También genera un RSS combinado con todos los canales mezclados.
 - Interruptor **Ocultar reproducidos**: esconde los vídeos ya vistos. El
   vídeo que se está reproduciendo no desaparece aunque esté marcado
   ocultar; se queda visible hasta recargar la página o reproducir otro.
+- Interruptor **Reproducir el siguiente al terminar**: al acabar un
+  vídeo de forma natural se pone el siguiente sin ver de la lista tal
+  como se está viendo (canal y orden elegidos), también con la
+  pantalla apagada. Los ya vistos se saltan y, si no queda ninguno
+  sin ver, la reproducción se para. Se recuerda entre visitas.
 - Botón **Orden** en la cabecera: alterna entre recientes primero y
   antiguos primero, con el texto indicando el orden actual. Recuerda la
   última elección y se combina con el selector de canal. Cambiar el
@@ -236,11 +241,16 @@ siguiente automática. Los vídeos marcados como vistos no se pierden.
   pantalla apagada.
 - 24-12-2026: instalable como aplicación desde el navegador
   (manifiesto, service worker e iconos).
-- 25-12-2026: al subir una versión nueva de `generar.py` (o del
-  propio workflow), la página se regenera al momento forzando la
-  actualización, sin esperar a la ejecución programada.
 - 25-12-2026: al apagar o desconectar los auriculares Bluetooth
   mientras un vídeo suena, la reproducción se pausa en vez de seguir
   por el altavoz del móvil. Antes, la pausa del sistema al
   desconectarlos podía tratarse como la pausa automática de apagar la
   pantalla y la página le pedía a YouTube seguir sonando.
+- 25-12-2026: al subir una versión nueva de `generar.py` (o del
+  propio workflow), la página se regenera al momento forzando la
+  actualización, sin esperar a la ejecución programada.
+- 25-12-2026: opción «Reproducir el siguiente al terminar»: al
+  acabar un vídeo de forma natural se pone el siguiente sin ver de
+  la lista tal como se está viendo (canal y orden elegidos),
+  también con la pantalla apagada; si no queda ninguno sin ver, se
+  para. La opción se recuerda entre visitas.

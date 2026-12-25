@@ -186,6 +186,7 @@ PLANTILLA = """<!DOCTYPE html>
     <option value="1.5">1,5×</option><option value="1.75">1,75×</option>
     <option value="2">2×</option></select></label>
   <label><input type="checkbox" id="ocultar"> Ocultar reproducidos</label>
+  <label><input type="checkbox" id="siguiente"> Reproducir el siguiente al terminar</label>
   <button type="button" id="orden">Orden: recientes primero</button>
   <span class="cuando" id="contador"></span>
 </header>
@@ -197,6 +198,10 @@ const CLAVE = "videos-vistos";
 const vistos = new Set(JSON.parse(localStorage.getItem(CLAVE) || "[]"));
 const ocultar = document.getElementById("ocultar");
 ocultar.checked = localStorage.getItem("ocultar-vistos") === "1";
+const siguiente = document.getElementById("siguiente");
+siguiente.checked = localStorage.getItem("reproducir-siguiente") === "1";
+siguiente.addEventListener("change", () =>
+  localStorage.setItem("reproducir-siguiente", siguiente.checked ? "1" : "0"));
 const selectorCanal = document.getElementById("canal");
 selectorCanal.value = localStorage.getItem("canal-elegido") || "";
 if (selectorCanal.selectedIndex < 0) selectorCanal.value = "";
@@ -516,8 +521,32 @@ function soloSuena(t) {{
   if (t._reproductor) reproductor = t._reproductor;
 }}
 
-function reproducir(t) {{
+// El siguiente vídeo sin ver tras t en el orden en que se ve la
+// lista (el orden se cambia con style.order, sin mover las tarjetas),
+// respetando el canal elegido. Los ya vistos se saltan.
+function siguienteSinVer(t) {{
+  const tarjetas = [...document.querySelectorAll(".video")]
+    .map((c, i) => [parseInt(c.style.order || "0", 10), i, c])
+    .sort((a, b) => a[0] - b[0] || a[1] - b[1])
+    .map(x => x[2]);
+  const desde = tarjetas.indexOf(t);
+  for (let i = desde + 1; i < tarjetas.length; i++) {{
+    const c = tarjetas[i];
+    if (vistos.has(c.dataset.id)) continue;
+    if (selectorCanal.value !== "" &&
+        c.dataset.canal !== selectorCanal.value) continue;
+    return c;
+  }}
+  return null;
+}}
+
+// Con forzar (el salto automático al siguiente al terminar un
+// vídeo), el vídeo se pone a sonar aunque antes se hubiera pausado
+// a mano o ya hubiera llegado a su final en una reproducción
+// anterior: la opción de seguir con el siguiente manda.
+function reproducir(t, forzar) {{
   const id = t.dataset.id;
+  if (forzar) {{ t._pausadoPorUsuario = false; t._pausaManual = false; }}
   cancelarSesionEnPausa();
   // Solo suena un vídeo a la vez: al poner otro, el anterior se pausa
   // (sin perder el punto por el que iba).
@@ -540,10 +569,19 @@ function reproducir(t) {{
     // reanuda donde iba y a la velocidad elegida; si ya sonaba (botón de
     // pantalla completa), no se toca.
     reproductor = t._reproductor || null;
-    if (t._pausadoPorCambio && reproductor && reproductor.playVideo) {{
+    if ((t._pausadoPorCambio || forzar) && reproductor &&
+        reproductor.playVideo) {{
       t._pausadoPorCambio = false;
       aplicarVelocidad(reproductor);
       mantenerFondo();
+      // Si ya había llegado a su final antes, se vuelve al punto
+      // guardado (o al principio) para que suene de verdad.
+      try {{
+        if (reproductor.getPlayerState &&
+            reproductor.getPlayerState() === YT.PlayerState.ENDED &&
+            reproductor.seekTo)
+          reproductor.seekTo(Math.floor(puntos[id] || 0), true);
+      }} catch (e) {{}}
       reproductor.playVideo();
     }}
     return;
@@ -616,12 +654,31 @@ function reproducir(t) {{
         }}
         if (e.data === YT.PlayerState.ENDED) {{
           t._sonando = false;
-          if (tarjetaReproduciendo === t) {{
+          borrarPunto(id); vistos.add(id); guardar();
+          // Con «Reproducir el siguiente al terminar», al acabar un
+          // vídeo de forma natural se pone el siguiente sin ver de la
+          // lista tal como se está viendo (canal y orden elegidos),
+          // también con la pantalla apagada. Si no queda ninguno, se
+          // para como siempre.
+          const proximo = siguiente.checked && tarjetaReproduciendo === t
+            ? siguienteSinVer(t) : null;
+          if (proximo) {{
+            reproducir(proximo, true);
+            if (document.fullscreenElement) {{
+              // La pantalla completa pasa al vídeo que empieza, para
+              // no quedarse mirando el que acaba de terminar.
+              const miniProximo = proximo.querySelector(".mini");
+              if (miniProximo.requestFullscreen) {{
+                const promesa = miniProximo.requestFullscreen();
+                if (promesa && promesa.catch) promesa.catch(() => {{}});
+              }}
+            }} else if (!document.hidden)
+              proximo.scrollIntoView({{block: "center", behavior: "smooth"}});
+          }} else if (tarjetaReproduciendo === t) {{
             cancelarSesionEnPausa();
             pararFondo();
             sesionMultimedia(t, "none");
           }}
-          borrarPunto(id); vistos.add(id); guardar();
         }}
       }}, onPlaybackRateChange: e => {{
         // Si el reproductor cambia la velocidad por su cuenta (al
