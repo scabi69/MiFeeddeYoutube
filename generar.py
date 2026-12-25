@@ -307,11 +307,32 @@ selectorVelocidad.addEventListener("change", () => {{
 // botón «Abrir en YouTube», donde el segundo plano de Brave sí actúa.
 const audioFondo = new Audio("data:audio/wav;base64,UklGRmQfAABXQVZFZm10IBAAAAABAAEAQB8AAIA+AAACABAAZGF0YUAfAAAAAAMABwAKAA4AEAATABUAFgAXABgAFwAWABUAEwAQAA4ACgAHAAMAAAD9//n/9v/y//D/7f/r/+r/6f/o/+n/6v/r/+3/8P/y//b/+f/9/wAAAwAHAAoADgAQABMAFQAWABcAGAAXABYAFQATABAADgAKAAcAAwAAAP3/+f/2//L/8P/t/+v/6v/p/+j/6f/q/+v/7f/w//L/9v/5//3/AAADAAcACgAOABAAEwAVABYAFwAYABcAFgAVABMAEAAOAAoABwADAAAA/f/5//b/8v/w/+3/6//q/+n/6P/p/+r/6//t//D/8v/2//n//f8AAAMABwAKAA4AEAATABUAFgAXABgAFwAWABUAEwAQAA4ACgAHAAMAAAD9//n/9v/y//D/7f/r/+r/6f/o/+n/6v/r/+3/8P/y//b/+f/9/wAAAwAHAAoADgAQABMAFQAWABcAGAAXABYAFQATABAADgAKAAcAAwAAAP3/+f/2//L/8P/t/+v/6v/p/+j/6f/q/+v/7f/w//L/9v/5//3/AAADAAcACgAOABAAEwAVABYAFwAYABcAFgAVABMAEAAOAAoABwADAAAA/f/5//b/8v/w/+3/6//q/+n/6P/p/+r/6//t//D/8v/2//n//f8AAAMABwAKAA4AEAATABUAFgAXABgAFwAWABUAEwAQAA4ACgAHAAMAAAD9//n/9v/y//D/7f/r/+r/6f/o/+n/6v/r/+3/8P/y//b/+f/9/wAAAwAHAAoADgAQABMAFQAWABcAGAAXABYAFQATABAADgAKAAcAAwAAAP3/+f/2//L/8P/t/+v/6v/p/+j/6f/q/+v/7f/w//L/9v/5//3/AAADAAcACgAOABAAEwAVABYAFwAYABcAFgAVABMAEAAOAAoABwADAAAA/f/5//b/8v/w/+3/6//q/+n/6P/p/+r/6//t//D/8v/2//n//f8AAAMABwAKAA4AEAATABUAFgAXABgAFwAWABUAEwAQAA4ACgAHAAMAAAD9//n/9v/y//D/7f/r/+r/6f/o/+n/6v/r/+3/8P/y//b/+f/9/wAAAwAHAAoADgAQABMAFQAWABcAGAAXABYAFQATABAADgAKAAcAAwAAAP3/+f/2//L/8P/t/+v/6v/p/+j/6f/q/+v/7f/w//L/9v/5//3/AAADAAcACgAOABAAEwAVABYAFwAYABcAFgAVABMAEAAOAAoABwADAAAA/f/5//b/8v/w/+3/6//q/+n/6P/p/+r/6//t//D/8v/2//n//f8AAAMABwAKAA4AEAATABUAFgAXABgAFwAWABUAEwAQAA4ACgAHAAMAAAD9//n/9v/y//D/7f/r/+r/6f/o/+n/6v/r/+3/8P/y//b/+f/9/wAAAwAHAAoADgAQABMAFQAWABcAGAAXABYAFQATABAADgAKAAcAAwAAAP3/+f/2//L/8P/t/+v/6v/p/+j/6f/q/+v/7f/w//L/9v/5//3/AAADAAcACgAOABAAEwAVABYAFwAYABcAFgAVABMAEAAOAAoABwADAAAA/f/5//b/8v/w/+3/6//q/+n/6P/p/+r/6//t//D/8v/2//n//f8AAAMABwAKAA4AEAATABUAFgAXABgAFwAWABUAEwAQAA4ACgAHAAMAAAD9//n/9v/y//D/7f/r/+r/6f/o/+n/6v/r/+3/8P/y//b/+f/9/wAAAwAHAAoADgAQABMAFQAWABcAGAAXABYAFQATABAADgAKAAcAAwAAAP3/+f/2//L/8P/t/+v/6v/p/+j/6f/q/+v/7f/w//L/9v/5//3/AAADAAcACgAOABAAEwAVABYAFwAYABcAFgAVABMAEAAOAAoABwADAAAA/f/5//b/8v/w/+3/6//q/+n/6P/p/+r/6//t//D/8v/2//n//f8AAAMABwAKAA4AEAATABUAFgAXABgAFwAWABUAEwAQAA4ACgAHAAMAAAD9//n/9v/y//D/7f/r/+r/6f/o/+n/6v/r/+3/8P/y//b/+f/9/wAAAwAHAAoADgAQABMAFQAWABcAGAAXABYAFQATABAADgAKAAcAAwAAAP3/+f/2//L/8P/t/+v/6v/p/+j/6f/q/+v/7f/w//L/9v/5//3/AAADAAcACgAOABAAEwAVABYAFwAYABcAFgAVABMAEAAOAAoABwADAAAA/f/5//b/8v/w/+3/6//q/+n/6P/p/+r/6//t//D/8v/2//n//f8AAAMABwAKAA4AEAATABUAFgAXABgAFwAWABUAEwAQAA4ACgAHAAMAAAD9//n/9v/y//D/7f/r/+r/6f/o/+n/6v/r/+3/8P/y//b/+f/9/wAAAwAHAAoADgAQABMAFQAWABcAGAAXABYAFQATABAADgAKAAcAAwAAAP3/+f/2//L/8P/t/+v/6v/p/+j/6f/q/+v/7f/w//L/9v/5//3/AAADAAcACgAOABAAEwAVABYAFwAYABcAFgAVABMAEAAOAAoABwADAAAA/f/5//b/8v/w/+3/6//q/+n/6P/p/+r/6//t//D/8v/2//n//f8AAAMABwAKAA4AEAATABUAFgAXABgAFwAWABUAEwAQAA4ACgAHAAMAAAD9//n/9v/y//D/7f/r/+r/6f/o/+n/6v/r/+3/8P/y//b/+f/9/wAAAwAHAAoADgAQABMAFQAWABcAGAAXABYAFQATABAADgAKAAcAAwAAAP3/+f/2//L/8P/t/+v/6v/p/+j/6f/q/+v/7f/w//L/9v/5//3/AAADAAcACgAOABAAEwAVABYAFwAYABcAFgAVABMAEAAOAAoABwADAAAA/f/5//b/8v/w/+3/6//q/+n/6P/p/+r/6//t//D/8v/2//n//f8AAAMABwAKAA4AEAATABUAFgAXABgAFwAWABUAEwAQAA4ACgAHAAMAAAD9//n/9v/y//D/7f/r/+r/6f/o/+n/6v/r/+3/8P/y//b/+f/9/wAAAwAHAAoADgAQABMAFQAWABcAGAAXABYAFQATABAADgAKAAcAAwAAAP3/+f/2//L/8P/t/+v/6v/p/+j/6f/q/+v/7f/w//L/9v/5//3/AAADAAcACgAOABAAEwAVABYAFwAYABcAFgAVABMAEAAOAAoABwADAAAA/f/5//b/8v/w/+3/6//q/+n/6P/p/+r/6//t//D/8v/2//n//f8AAAMABwAKAA4AEAATABUAFgAXABgAFwAWABUAEwAQAA4ACgAHAAMAAAD9//n/9v/y//D/7f/r/+r/6f/o/+n/6v/r/+3/8P/y//b/+f/9/wAAAwAHAAoADgAQABMAFQAWABcAGAAXABYAFQATABAADgAKAAcAAwAAAP3/+f/2//L/8P/t/+v/6v/p/+j/6f/q/+v/7f/w//L/9v/5//3/AAADAAcACgAOABAAEwAVABYAFwAYABcAFgAVABMAEAAOAAoABwADAAAA/f/5//b/8v/w/+3/6//q/+n/6P/p/+r/6//t//D/8v/2//n//f8AAAMABwAKAA4AEAATABUAFgAXABgAFwAWABUAEwAQAA4ACgAHAAMAAAD9//n/9v/y//D/7f/r/+r/6f/o/+n/6v/r/+3/8P/y//b/+f/9/wAAAwAHAAoADgAQABMAFQAWABcAGAAXABYAFQATABAADgAKAAcAAwAAAP3/+f/2//L/8P/t/+v/6v/p/+j/6f/q/+v/7f/w//L/9v/5//3/AAADAAcACgAOABAAEwAVABYAFwAYABcAFgAVABMAEAAOAAoABwADAAAA/f/5//b/8v/w/+3/6//q/+n/6P/p/+r/6//t//D/8v/2//n//f8AAAMABwAKAA4AEAATABUAFgAXABgAFwAWABUAEwAQAA4ACgAHAAMAAAD9//n/9v/y//D/7f/r/+r/6f/o/+n/6v/r/+3/8P/y//b/+f/9/wAAAwAHAAoADgAQABMAFQAWABcAGAAXABYAFQATABAADgAKAAcAAwAAAP3/+f/2//L/8P/t/+v/6v/p/+j/6f/q/+v/7f/w//L/9v/5//3/AAADAAcACgAOABAAEwAVABYAFwAYABcAFgAVABMAEAAOAAoABwADAAAA/f/5//b/8v/w/+3/6//q/+n/6P/p/+r/6//t//D/8v/2//n//f8AAAMABwAKAA4AEAATABUAFgAXABgAFwAWABUAEwAQAA4ACgAHAAMAAAD9//n/9v/y//D/7f/r/+r/6f/o/+n/6v/r/+3/8P/y//b/+f/9/wAAAwAHAAoADgAQABMAFQAWABcAGAAXABYAFQATABAADgAKAAcAAwAAAP3/+f/2//L/8P/t/+v/6v/p/+j/6f/q/+v/7f/w//L/9v/5//3/AAADAAcACgAOABAAEwAVABYAFwAYABcAFgAVABMAEAAOAAoABwADAAAA/f/5//b/8v/w/+3/6//q/+n/6P/p/+r/6//t//D/8v/2//n//f8AAAMABwAKAA4AEAATABUAFgAXABgAFwAWABUAEwAQAA4ACgAHAAMAAAD9//n/9v/y//D/7f/r/+r/6f/o/+n/6v/r/+3/8P/y//b/+f/9/wAAAwAHAAoADgAQABMAFQAWABcAGAAXABYAFQATABAADgAKAAcAAwAAAP3/+f/2//L/8P/t/+v/6v/p/+j/6f/q/+v/7f/w//L/9v/5//3/AAADAAcACgAOABAAEwAVABYAFwAYABcAFgAVABMAEAAOAAoABwADAAAA/f/5//b/8v/w/+3/6//q/+n/6P/p/+r/6//t//D/8v/2//n//f8AAAMABwAKAA4AEAATABUAFgAXABgAFwAWABUAEwAQAA4ACgAHAAMAAAD9//n/9v/y//D/7f/r/+r/6f/o/+n/6v/r/+3/8P/y//b/+f/9/wAAAwAHAAoADgAQABMAFQAWABcAGAAXABYAFQATABAADgAKAAcAAwAAAP3/+f/2//L/8P/t/+v/6v/p/+j/6f/q/+v/7f/w//L/9v/5//3/AAADAAcACgAOABAAEwAVABYAFwAYABcAFgAVABMAEAAOAAoABwADAAAA/f/5//b/8v/w/+3/6//q/+n/6P/p/+r/6//t//D/8v/2//n//f8AAAMABwAKAA4AEAATABUAFgAXABgAFwAWABUAEwAQAA4ACgAHAAMAAAD9//n/9v/y//D/7f/r/+r/6f/o/+n/6v/r/+3/8P/y//b/+f/9/wAAAwAHAAoADgAQABMAFQAWABcAGAAXABYAFQATABAADgAKAAcAAwAAAP3/+f/2//L/8P/t/+v/6v/p/+j/6f/q/+v/7f/w//L/9v/5//3/AAADAAcACgAOABAAEwAVABYAFwAYABcAFgAVABMAEAAOAAoABwADAAAA/f/5//b/8v/w/+3/6//q/+n/6P/p/+r/6//t//D/8v/2//n//f8AAAMABwAKAA4AEAATABUAFgAXABgAFwAWABUAEwAQAA4ACgAHAAMAAAD9//n/9v/y//D/7f/r/+r/6f/o/+n/6v/r/+3/8P/y//b/+f/9/wAAAwAHAAoADgAQABMAFQAWABcAGAAXABYAFQATABAADgAKAAcAAwAAAP3/+f/2//L/8P/t/+v/6v/p/+j/6f/q/+v/7f/w//L/9v/5//3/AAADAAcACgAOABAAEwAVABYAFwAYABcAFgAVABMAEAAOAAoABwADAAAA/f/5//b/8v/w/+3/6//q/+n/6P/p/+r/6//t//D/8v/2//n//f8AAAMABwAKAA4AEAATABUAFgAXABgAFwAWABUAEwAQAA4ACgAHAAMAAAD9//n/9v/y//D/7f/r/+r/6f/o/+n/6v/r/+3/8P/y//b/+f/9/wAAAwAHAAoADgAQABMAFQAWABcAGAAXABYAFQATABAADgAKAAcAAwAAAP3/+f/2//L/8P/t/+v/6v/p/+j/6f/q/+v/7f/w//L/9v/5//3/AAADAAcACgAOABAAEwAVABYAFwAYABcAFgAVABMAEAAOAAoABwADAAAA/f/5//b/8v/w/+3/6//q/+n/6P/p/+r/6//t//D/8v/2//n//f8AAAMABwAKAA4AEAATABUAFgAXABgAFwAWABUAEwAQAA4ACgAHAAMAAAD9//n/9v/y//D/7f/r/+r/6f/o/+n/6v/r/+3/8P/y//b/+f/9/wAAAwAHAAoADgAQABMAFQAWABcAGAAXABYAFQATABAADgAKAAcAAwAAAP3/+f/2//L/8P/t/+v/6v/p/+j/6f/q/+v/7f/w//L/9v/5//3/AAADAAcACgAOABAAEwAVABYAFwAYABcAFgAVABMAEAAOAAoABwADAAAA/f/5//b/8v/w/+3/6//q/+n/6P/p/+r/6//t//D/8v/2//n//f8AAAMABwAKAA4AEAATABUAFgAXABgAFwAWABUAEwAQAA4ACgAHAAMAAAD9//n/9v/y//D/7f/r/+r/6f/o/+n/6v/r/+3/8P/y//b/+f/9/wAAAwAHAAoADgAQABMAFQAWABcAGAAXABYAFQATABAADgAKAAcAAwAAAP3/+f/2//L/8P/t/+v/6v/p/+j/6f/q/+v/7f/w//L/9v/5//3/AAADAAcACgAOABAAEwAVABYAFwAYABcAFgAVABMAEAAOAAoABwADAAAA/f/5//b/8v/w/+3/6//q/+n/6P/p/+r/6//t//D/8v/2//n//f8AAAMABwAKAA4AEAATABUAFgAXABgAFwAWABUAEwAQAA4ACgAHAAMAAAD9//n/9v/y//D/7f/r/+r/6f/o/+n/6v/r/+3/8P/y//b/+f/9/wAAAwAHAAoADgAQABMAFQAWABcAGAAXABYAFQATABAADgAKAAcAAwAAAP3/+f/2//L/8P/t/+v/6v/p/+j/6f/q/+v/7f/w//L/9v/5//3/AAADAAcACgAOABAAEwAVABYAFwAYABcAFgAVABMAEAAOAAoABwADAAAA/f/5//b/8v/w/+3/6//q/+n/6P/p/+r/6//t//D/8v/2//n//f8AAAMABwAKAA4AEAATABUAFgAXABgAFwAWABUAEwAQAA4ACgAHAAMAAAD9//n/9v/y//D/7f/r/+r/6f/o/+n/6v/r/+3/8P/y//b/+f/9/wAAAwAHAAoADgAQABMAFQAWABcAGAAXABYAFQATABAADgAKAAcAAwAAAP3/+f/2//L/8P/t/+v/6v/p/+j/6f/q/+v/7f/w//L/9v/5//3/AAADAAcACgAOABAAEwAVABYAFwAYABcAFgAVABMAEAAOAAoABwADAAAA/f/5//b/8v/w/+3/6//q/+n/6P/p/+r/6//t//D/8v/2//n//f8AAAMABwAKAA4AEAATABUAFgAXABgAFwAWABUAEwAQAA4ACgAHAAMAAAD9//n/9v/y//D/7f/r/+r/6f/o/+n/6v/r/+3/8P/y//b/+f/9/wAAAwAHAAoADgAQABMAFQAWABcAGAAXABYAFQATABAADgAKAAcAAwAAAP3/+f/2//L/8P/t/+v/6v/p/+j/6f/q/+v/7f/w//L/9v/5//3/AAADAAcACgAOABAAEwAVABYAFwAYABcAFgAVABMAEAAOAAoABwADAAAA/f/5//b/8v/w/+3/6//q/+n/6P/p/+r/6//t//D/8v/2//n//f8AAAMABwAKAA4AEAATABUAFgAXABgAFwAWABUAEwAQAA4ACgAHAAMAAAD9//n/9v/y//D/7f/r/+r/6f/o/+n/6v/r/+3/8P/y//b/+f/9/wAAAwAHAAoADgAQABMAFQAWABcAGAAXABYAFQATABAADgAKAAcAAwAAAP3/+f/2//L/8P/t/+v/6v/p/+j/6f/q/+v/7f/w//L/9v/5//3/AAADAAcACgAOABAAEwAVABYAFwAYABcAFgAVABMAEAAOAAoABwADAAAA/f/5//b/8v/w/+3/6//q/+n/6P/p/+r/6//t//D/8v/2//n//f8AAAMABwAKAA4AEAATABUAFgAXABgAFwAWABUAEwAQAA4ACgAHAAMAAAD9//n/9v/y//D/7f/r/+r/6f/o/+n/6v/r/+3/8P/y//b/+f/9/wAAAwAHAAoADgAQABMAFQAWABcAGAAXABYAFQATABAADgAKAAcAAwAAAP3/+f/2//L/8P/t/+v/6v/p/+j/6f/q/+v/7f/w//L/9v/5//3/AAADAAcACgAOABAAEwAVABYAFwAYABcAFgAVABMAEAAOAAoABwADAAAA/f/5//b/8v/w/+3/6//q/+n/6P/p/+r/6//t//D/8v/2//n//f8AAAMABwAKAA4AEAATABUAFgAXABgAFwAWABUAEwAQAA4ACgAHAAMAAAD9//n/9v/y//D/7f/r/+r/6f/o/+n/6v/r/+3/8P/y//b/+f/9/wAAAwAHAAoADgAQABMAFQAWABcAGAAXABYAFQATABAADgAKAAcAAwAAAP3/+f/2//L/8P/t/+v/6v/p/+j/6f/q/+v/7f/w//L/9v/5//3/AAADAAcACgAOABAAEwAVABYAFwAYABcAFgAVABMAEAAOAAoABwADAAAA/f/5//b/8v/w/+3/6//q/+n/6P/p/+r/6//t//D/8v/2//n//f8AAAMABwAKAA4AEAATABUAFgAXABgAFwAWABUAEwAQAA4ACgAHAAMAAAD9//n/9v/y//D/7f/r/+r/6f/o/+n/6v/r/+3/8P/y//b/+f/9/wAAAwAHAAoADgAQABMAFQAWABcAGAAXABYAFQATABAADgAKAAcAAwAAAP3/+f/2//L/8P/t/+v/6v/p/+j/6f/q/+v/7f/w//L/9v/5//3/AAADAAcACgAOABAAEwAVABYAFwAYABcAFgAVABMAEAAOAAoABwADAAAA/f/5//b/8v/w/+3/6//q/+n/6P/p/+r/6//t//D/8v/2//n//f8AAAMABwAKAA4AEAATABUAFgAXABgAFwAWABUAEwAQAA4ACgAHAAMAAAD9//n/9v/y//D/7f/r/+r/6f/o/+n/6v/r/+3/8P/y//b/+f/9/wAAAwAHAAoADgAQABMAFQAWABcAGAAXABYAFQATABAADgAKAAcAAwAAAP3/+f/2//L/8P/t/+v/6v/p/+j/6f/q/+v/7f/w//L/9v/5//3/AAADAAcACgAOABAAEwAVABYAFwAYABcAFgAVABMAEAAOAAoABwADAAAA/f/5//b/8v/w/+3/6//q/+n/6P/p/+r/6//t//D/8v/2//n//f8AAAMABwAKAA4AEAATABUAFgAXABgAFwAWABUAEwAQAA4ACgAHAAMAAAD9//n/9v/y//D/7f/r/+r/6f/o/+n/6v/r/+3/8P/y//b/+f/9/wAAAwAHAAoADgAQABMAFQAWABcAGAAXABYAFQATABAADgAKAAcAAwAAAP3/+f/2//L/8P/t/+v/6v/p/+j/6f/q/+v/7f/w//L/9v/5//3/AAADAAcACgAOABAAEwAVABYAFwAYABcAFgAVABMAEAAOAAoABwADAAAA/f/5//b/8v/w/+3/6//q/+n/6P/p/+r/6//t//D/8v/2//n//f8AAAMABwAKAA4AEAATABUAFgAXABgAFwAWABUAEwAQAA4ACgAHAAMAAAD9//n/9v/y//D/7f/r/+r/6f/o/+n/6v/r/+3/8P/y//b/+f/9/wAAAwAHAAoADgAQABMAFQAWABcAGAAXABYAFQATABAADgAKAAcAAwAAAP3/+f/2//L/8P/t/+v/6v/p/+j/6f/q/+v/7f/w//L/9v/5//3/AAADAAcACgAOABAAEwAVABYAFwAYABcAFgAVABMAEAAOAAoABwADAAAA/f/5//b/8v/w/+3/6//q/+n/6P/p/+r/6//t//D/8v/2//n//f8AAAMABwAKAA4AEAATABUAFgAXABgAFwAWABUAEwAQAA4ACgAHAAMAAAD9//n/9v/y//D/7f/r/+r/6f/o/+n/6v/r/+3/8P/y//b/+f/9/wAAAwAHAAoADgAQABMAFQAWABcAGAAXABYAFQATABAADgAKAAcAAwAAAP3/+f/2//L/8P/t/+v/6v/p/+j/6f/q/+v/7f/w//L/9v/5//3/AAADAAcACgAOABAAEwAVABYAFwAYABcAFgAVABMAEAAOAAoABwADAAAA/f/5//b/8v/w/+3/6//q/+n/6P/p/+r/6//t//D/8v/2//n//f8AAAMABwAKAA4AEAATABUAFgAXABgAFwAWABUAEwAQAA4ACgAHAAMAAAD9//n/9v/y//D/7f/r/+r/6f/o/+n/6v/r/+3/8P/y//b/+f/9/wAAAwAHAAoADgAQABMAFQAWABcAGAAXABYAFQATABAADgAKAAcAAwAAAP3/+f/2//L/8P/t/+v/6v/p/+j/6f/q/+v/7f/w//L/9v/5//3/AAADAAcACgAOABAAEwAVABYAFwAYABcAFgAVABMAEAAOAAoABwADAAAA/f/5//b/8v/w/+3/6//q/+n/6P/p/+r/6//t//D/8v/2//n//f8AAAMABwAKAA4AEAATABUAFgAXABgAFwAWABUAEwAQAA4ACgAHAAMAAAD9//n/9v/y//D/7f/r/+r/6f/o/+n/6v/r/+3/8P/y//b/+f/9/w==");
 audioFondo.loop = true;
+let fondoDeseado = false;
+let fondoSonando = false;
+audioFondo.addEventListener("playing", () => {{ fondoSonando = true; }});
 function mantenerFondo() {{
+  fondoDeseado = true;
   const promesa = audioFondo.play();
   if (promesa && promesa.catch) promesa.catch(() => {{}});
 }}
-function pararFondo() {{ audioFondo.pause(); }}
+function pararFondo() {{
+  fondoDeseado = false;
+  fondoSonando = false;
+  audioFondo.pause();
+}}
+// Si el sistema para el audio de fondo sin que la página lo pida
+// (auriculares apagados o desconectados, una llamada, pérdida del
+// foco de audio), el vídeo se pausa como si la pausa fuera manual,
+// en vez de seguir sonando por el altavoz del móvil.
+audioFondo.addEventListener("pause", () => {{
+  if (!fondoDeseado || !fondoSonando) return;
+  fondoSonando = false;
+  const t = tarjetaReproduciendo;
+  if (t && t._reproductor && t._reproductor.getPlayerState &&
+      window.YT &&
+      t._reproductor.getPlayerState() === YT.PlayerState.PLAYING)
+    pausarComoManual(t);
+}});
 // Al pausar a mano (auriculares, pantalla de bloqueo) el audio de fondo
 // se para: nada suena en pausa. Lo que se mantiene es la sesión
 // multimedia declarada en pausa, con título y posición, reafirmada en
@@ -323,6 +344,10 @@ function pararFondo() {{ audioFondo.pause(); }}
 let temporizadorFondo = null;
 let sesionPausadaHasta = 0;
 let momentoPausaSesion = 0;
+// Cuándo se ocultó la página (pantalla apagada o salir de Brave):
+// sirve para distinguir la pausa automática de ese momento de una
+// pausa que llega mucho después, ya en fondo (ver onStateChange).
+let momentoOcultacion = 0;
 function mantenerSesionEnPausa() {{
   momentoPausaSesion = Date.now();
   sesionPausadaHasta = Date.now() + 45 * 60 * 1000;
@@ -374,6 +399,10 @@ function sesionMultimedia(t, estado) {{
     navigator.mediaSession.setActionHandler("play", () => {{
       t._pausaManual = false; t._pausadoPorUsuario = false;
       t._pausadoPorCambio = false;
+      // Reanudando con la pantalla apagada: si YouTube pausa nada más
+      // arrancar, es su pausa automática por estar en fondo y se le
+      // pide seguir (ver onStateChange), no una pausa externa.
+      t._reanudarHasta = Date.now() + 4000;
       cancelarSesionEnPausa();
       mantenerFondo();
       navigator.mediaSession.playbackState = "playing";
@@ -420,6 +449,21 @@ function sesionMultimedia(t, estado) {{
         t._reproductor.seekTo(t._reproductor.getCurrentTime() + 10, true);
     }});
   }} catch (e) {{}}
+}}
+// Pausa como si la hubiera pedido el usuario: no se reanuda sola, el
+// audio de fondo se para y la sesión queda declarada en pausa para
+// poder seguir con el play de los auriculares o la pantalla de
+// bloqueo. La usan la desconexión de auriculares y la parada del
+// audio de fondo por el sistema.
+function pausarComoManual(t) {{
+  t._pausaManual = true;
+  t._pausadoPorUsuario = true;
+  t._intentosFondo = 99;
+  if (t._reproductor && t._reproductor.pauseVideo)
+    t._reproductor.pauseVideo();
+  sesionMultimedia(t, "paused");
+  posicionSesion(t);
+  mantenerSesionEnPausa();
 }}
 function intentarSeguirEnFondo(t) {{
   t._intentosFondo = (t._intentosFondo || 0) + 1;
@@ -541,15 +585,28 @@ function reproducir(t) {{
           const estabaSonando = t._sonando;
           t._sonando = false;
           guardarPunto(id, e.target.getCurrentTime(), e.target.getDuration());
+          // Solo se intenta seguir en fondo si la pausa llega justo
+          // al ocultarse la página o justo al reanudar con la
+          // pantalla apagada: es la pausa automática de YouTube por
+          // estar en fondo. Si llega con la página oculta desde hace
+          // rato, es una pausa externa —apagar o desconectar los
+          // auriculares, una llamada— y resucitarla haría que el
+          // vídeo siguiera por el altavoz del móvil: se respeta como
+          // pausa manual y la sesión queda en pausa, sin reanudar
+          // sola.
+          const recienOculta = Date.now() - momentoOcultacion < 4000;
+          const reanudando = Date.now() < (t._reanudarHasta || 0);
           if (document.hidden && estabaSonando &&
               tarjetaReproduciendo === t && !t._pausaManual &&
-              !t._pausadoPorCambio) {{
-            // Pausa automática al apagar la pantalla o salir de Brave,
-            // no del usuario: intentar que siga sonando en fondo.
+              !t._pausadoPorCambio && (recienOculta || reanudando)) {{
             sesionMultimedia(t, "playing");
             intentarSeguirEnFondo(t);
           }} else {{
-            if (!t._pausadoPorCambio) t._pausadoPorUsuario = true;
+            if (!t._pausadoPorCambio) {{
+              t._pausadoPorUsuario = true;
+              if (document.hidden && estabaSonando)
+                t._pausaManual = true;
+            }}
             if (tarjetaReproduciendo === t) {{
               sesionMultimedia(t, "paused");
               posicionSesion(t);
@@ -652,46 +709,47 @@ setInterval(() => {{
 // sonido al altavoz y el vídeo seguiría sonando por ahí. La página no
 // recibe un aviso directo, pero sí el cambio de dispositivos de audio:
 // si desaparece una salida mientras un vídeo suena, se pausa como si
-// la pausa fuera manual (sesión en pausa, sin reanudar solo). Ojo: la
-// pausa automática al ocultarse la página intenta seguir en fondo, así
-// que esta pausa se marca manual antes de pausar para que no la
-// deshaga. Si el navegador no enumera salidas, con la pantalla apagada
-// cualquier cambio de dispositivos mientras suena se toma por
-// desconexión de auriculares.
+// la pausa fuera manual (sesión en pausa, sin reanudar solo). Sin
+// permiso de micrófono, Brave puede enumerar solo la salida por
+// defecto y la desaparición no se ve en la lista; en ese caso, con la
+// pantalla apagada, cualquier cambio de dispositivos mientras suena
+// se toma por desconexión de auriculares. Con la página visible no:
+// conectar unos auriculares viendo el vídeo no debe pausarlo.
 let salidasAudio = null;
-function contarSalidas() {{
+function salidasActuales() {{
   if (!navigator.mediaDevices || !navigator.mediaDevices.enumerateDevices)
     return Promise.resolve(null);
   return navigator.mediaDevices.enumerateDevices()
-    .then(ds => ds.filter(d => d.kind === "audiooutput").length)
+    .then(ds => ds.filter(d => d.kind === "audiooutput")
+                  .map(d => d.deviceId || ""))
     .catch(() => null);
 }}
-contarSalidas().then(n => {{ salidasAudio = n; }});
+salidasActuales().then(ids => {{ salidasAudio = ids; }});
 if (navigator.mediaDevices && navigator.mediaDevices.addEventListener)
   navigator.mediaDevices.addEventListener("devicechange", () => {{
-    contarSalidas().then(n => {{
+    salidasActuales().then(ids => {{
       const antes = salidasAudio;
-      salidasAudio = n;
+      salidasAudio = ids;
       const t = tarjetaReproduciendo;
       if (!t || !t._reproductor || !t._reproductor.getPlayerState ||
           !window.YT ||
           t._reproductor.getPlayerState() !== YT.PlayerState.PLAYING)
         return;
-      const desaparecio = antes !== null && n !== null && n < antes;
-      if (desaparecio || (n === null && document.hidden)) {{
-        t._pausaManual = true;
-        t._pausadoPorUsuario = true;
-        t._intentosFondo = 99;
-        t._reproductor.pauseVideo();
-        sesionMultimedia(t, "paused");
-        posicionSesion(t);
-        mantenerSesionEnPausa();
-      }}
+      const desaparecio = antes !== null && ids !== null &&
+        (ids.length < antes.length ||
+         antes.some(id => id && !ids.includes(id)));
+      const sinInfo = antes === null || ids === null ||
+        antes.length <= 1 || ids.length <= 1;
+      if (desaparecio || (sinInfo && document.hidden))
+        pausarComoManual(t);
     }});
   }});
 window.addEventListener("pagehide", guardarPuntoActual);
 document.addEventListener("visibilitychange", () => {{
-  if (document.hidden) guardarPuntoActual();
+  if (document.hidden) {{
+    momentoOcultacion = Date.now();
+    guardarPuntoActual();
+  }}
 }});
 // Medidor de duraciones: un reproductor oculto que prepara (sin
 // reproducir) los vídeos cuya duración aún no se conoce, uno a uno,
