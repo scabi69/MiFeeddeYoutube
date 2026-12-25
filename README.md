@@ -34,8 +34,12 @@ Pages. También genera un RSS combinado con todos los canales mezclados.
 - Interruptor **Reproducir el siguiente al terminar**: al acabar un
   vídeo de forma natural se pone el siguiente sin ver de la lista tal
   como se está viendo (canal y orden elegidos), también con la
-  pantalla apagada. Los ya vistos se saltan y, si no queda ninguno
-  sin ver, la reproducción se para. Se recuerda entre visitas.
+  ventana oculta o la pantalla apagada: el reproductor del siguiente
+  se prepara ya mientras suena el actual, y si el aviso de fin no
+  llega en fondo, la página lo detecta por la posición del vídeo y
+  por un temporizador puesto para cuando debería terminar. Los ya
+  vistos se saltan y, si no queda ninguno sin ver, la reproducción
+  se para. Se recuerda entre visitas.
 - Botón **Orden** en la cabecera: alterna entre recientes primero y
   antiguos primero, con el texto indicando el orden actual. Recuerda la
   última elección y se combina con el selector de canal. Cambiar el
@@ -254,6 +258,18 @@ siguiente automática. Los vídeos marcados como vistos no se pierden.
   la lista tal como se está viendo (canal y orden elegidos),
   también con la pantalla apagada; si no queda ninguno sin ver, se
   para. La opción se recuerda entre visitas.
+- 25-12-2026: el encadenado al siguiente vídeo también funciona
+  con la ventana oculta o la pantalla apagada. Antes, si el aviso
+  de fin del reproductor no llegaba en fondo, no se ponía el
+  siguiente hasta volver a la página. Ahora el reproductor del
+  siguiente sin ver se prepara ya mientras suena el actual (al
+  terminar solo hay que darle al play, sin crear uno nuevo en
+  fondo), la comprobación periódica detecta el fin por el estado o
+  la posición del vídeo, un temporizador programado para cuando
+  debería terminar encadena aunque no llegue ningún aviso, y si
+  YouTube pausa el vídeo que encadena al arrancar en fondo se le
+  pide seguir hasta que suene (una pausa externa posterior, como
+  apagar los auriculares, se sigue respetando).
 - 25-12-2026: cabecera reordenada en tres líneas bajo el título:
   actualizado (DD/MM/AA HH:MM, sin zona horaria) y contador de sin
   ver; selector de canal (máximo media página) y velocidad; y
