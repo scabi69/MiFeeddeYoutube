@@ -489,11 +489,10 @@ function sesionMultimedia(t, estado) {{
       navigator.mediaSession.playbackState = "none";
     }});
     // Avanzar y retroceder segundos, como la doble pulsación en
-    // YouTube, no cambiar de vídeo. Los auriculares Bluetooth
-    // suelen mandar «siguiente/anterior pista» con la doble o
-    // triple pulsación, y la pantalla de bloqueo manda
-    // seekbackward/seekforward: todo eso se traduce aquí a
-    // saltar 10 segundos (o los que pida el sistema).
+    // la pantalla de YouTube, no cambiar de vídeo. La pantalla
+    // de bloqueo manda seekbackward/seekforward y se traduce a
+    // saltar 10 segundos (o los que pida el sistema); los
+    // auriculares van aparte, ver nexttrack/previoustrack.
     const saltar = segundos => {{
       if (!t._reproductor || !t._reproductor.seekTo ||
           !t._reproductor.getCurrentTime) return;
@@ -510,10 +509,25 @@ function sesionMultimedia(t, estado) {{
       detalles => saltar(-((detalles && detalles.seekOffset) || 10)));
     navigator.mediaSession.setActionHandler("seekforward",
       detalles => saltar((detalles && detalles.seekOffset) || 10));
-    navigator.mediaSession.setActionHandler("nexttrack",
-      () => saltar(10));
+    // En los auriculares de Xabi la doble pulsación es
+    // play/reanudar y la triple es avanzar: Android traduce la
+    // doble a «siguiente pista» y la triple a «pista anterior»,
+    // así que aquí «siguiente pista» reanuda y «pista anterior»
+    // avanza 10 segundos. Retroceder queda en los botones de la
+    // pantalla de bloqueo (seekbackward, arriba).
+    navigator.mediaSession.setActionHandler("nexttrack", () => {{
+      t._pausaManual = false; t._pausadoPorUsuario = false;
+      t._pausadoPorCambio = false;
+      t._reanudarHasta = Date.now() + 4000;
+      cancelarSesionEnPausa();
+      mantenerFondo();
+      if ("mediaSession" in navigator)
+        navigator.mediaSession.playbackState = "playing";
+      if (t._reproductor && t._reproductor.playVideo)
+        t._reproductor.playVideo();
+    }});
     navigator.mediaSession.setActionHandler("previoustrack",
-      () => saltar(-10));
+      () => saltar(10));
     navigator.mediaSession.setActionHandler("seekto", detalles => {{
       if (detalles && typeof detalles.seekTime === "number" &&
           t._reproductor && t._reproductor.seekTo) {{
