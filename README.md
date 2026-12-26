@@ -274,4 +274,4 @@ siguiente automática. Los vídeos marcados como vistos no se pierden.
   actualizado (DD/MM/AA HH:MM, sin zona horaria) y contador de sin
   ver; selector de canal (máximo media página) y velocidad; y
   «Ocultar reproducidos», «Reproducir siguiente» y el botón
-  «Orden ↓/↑» según vayan recientes o antiguos primero.
+  «Orden ↑/↓» según vayan recientes o antiguos primero.

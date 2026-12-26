@@ -201,7 +201,7 @@ PLANTILLA = """<!DOCTYPE html>
   <div class="fila fila-checks">
     <label class="check"><input type="checkbox" id="ocultar"><span>Ocultar<br>reproducidos</span></label>
     <label class="check"><input type="checkbox" id="siguiente"><span>Reproducir<br>siguiente</span></label>
-    <button type="button" id="orden" title="Orden: recientes primero">Orden ↓</button>
+    <button type="button" id="orden" title="Orden: recientes primero">Orden ↑</button>
   </div>
 </header>
 <main>
@@ -837,7 +837,7 @@ function aplicarOrden() {{
   document.querySelectorAll(".video").forEach((t, i) => {{
     t.style.order = inverso ? -i : i;
   }});
-  botonOrden.textContent = inverso ? "Orden ↑" : "Orden ↓";
+  botonOrden.textContent = inverso ? "Orden ↓" : "Orden ↑";
   botonOrden.title = inverso ? "Orden: antiguos primero"
                              : "Orden: recientes primero";
 }}
