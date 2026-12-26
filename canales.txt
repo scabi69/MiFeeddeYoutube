@@ -1,10 +1,10 @@
 # Un canal por línea: URL del canal, @usuario o ID (UC...)
 # Las líneas que empiezan por # se ignoran.
 # Añade SINSHORTS al final de una línea para no cargar los shorts de ese canal.
-https://www.youtube.com/@BarDomotico
+https://www.youtube.com/@BarDomotico SINSHORTS
 https://www.youtube.com/channel/UCDwflVe6kxtJTDdF8CPs6jw
 https://www.youtube.com/@diazvillanueva
 https://www.youtube.com/channel/UCzl3jvhyLbmrfBx8-WZG7PA
-https://www.youtube.com/@ApuntesIT
+https://www.youtube.com/@ApuntesIT SINSHORTS
 https://www.youtube.com/@scpc_informatica
 https://youtube.com/channel/UC8wPvex9PvWCX6c7bgJf72g
