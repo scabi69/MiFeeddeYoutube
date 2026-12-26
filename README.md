@@ -258,6 +258,14 @@ siguiente automática. Los vídeos marcados como vistos no se pierden.
   la lista tal como se está viendo (canal y orden elegidos),
   también con la pantalla apagada; si no queda ninguno sin ver, se
   para. La opción se recuerda entre visitas.
+- 26-12-2026: encadenado con la pantalla apagada reforzado tras
+  la prueba de Xabi (no avanzaba hasta encenderla): el barrido que
+  detecta el fin también lo impulsa el audio de fondo, que sigue
+  sonando, se detecta el fin por posición estancada al final o por
+  una pausa justo al llegar al final sin aviso de fin, el
+  siguiente arranca silenciado y se desilencia al sonar, y se
+  insiste hasta 10 minutos en vez de 20 segundos (apagar los
+  auriculares mientras espera lo cancela).
 - 26-12-2026: en `canales.txt` se puede añadir `SINSHORTS` al
   final de la línea de un canal para que no se carguen sus shorts
   (el RSS los distingue por su enlace `/shorts/`); sin esa palabra

@@ -364,6 +364,17 @@ audioFondo.addEventListener("pause", () => {{
   if (!fondoDeseado || !fondoSonando) return;
   fondoSonando = false;
   const t = tarjetaReproduciendo;
+  if (t && t._esperandoArranque) {{
+    // El siguiente aún no sonaba y el sistema paró el audio de
+    // fondo (auriculares apagados): no debe arrancar solo después
+    // por el altavoz.
+    t._esperandoArranque = false;
+    t._pausaManual = true;
+    t._pausadoPorUsuario = true;
+    sesionMultimedia(t, "paused");
+    mantenerSesionEnPausa();
+    return;
+  }}
   if (t && t._reproductor && t._reproductor.getPlayerState &&
       window.YT &&
       t._reproductor.getPlayerState() === YT.PlayerState.PLAYING)
@@ -521,8 +532,13 @@ function intentarSeguirEnFondo(t) {{
         !t._pausaManual && t._reproductor &&
         t._reproductor.getPlayerState &&
         [-1, YT.PlayerState.PAUSED, YT.PlayerState.CUED]
-          .includes(t._reproductor.getPlayerState()))
+          .includes(t._reproductor.getPlayerState())) {{
+      if (t._esperandoArranque && t._reproductor.mute) {{
+        t._silenciadoParaArrancar = true;
+        t._reproductor.mute();
+      }}
       t._reproductor.playVideo();
+    }}
   }}, 600);
 }}
 
@@ -676,7 +692,14 @@ function reproducir(t, forzar) {{
                  // arranque (aún no ha sonado) de una pausa externa
                  // posterior, que sí se respeta.
                  t._esperandoArranque = true;
-                 t._reanudarHasta = Date.now() + 20000; }}
+                 // Sin caducidad corta: con la pantalla apagada el
+                 // arranque puede tardar en ser aceptado, y a los
+                 // 20 segundos se dejaba de insistir y el siguiente
+                 // solo empezaba al encender la pantalla. Se insiste
+                 // mientras la página siga en fondo y nadie pause;
+                 // apagar los auriculares lo cancela (ver el aviso
+                 // de pausa del audio de fondo).
+                 t._reanudarHasta = Date.now() + 10 * 60 * 1000; }}
   cancelarSesionEnPausa();
   // Solo suena un vídeo a la vez: al poner otro, el anterior se pausa
   // (sin perder el punto por el que iba).
@@ -713,6 +736,14 @@ function reproducir(t, forzar) {{
             reproductor.seekTo)
           reproductor.seekTo(Math.floor(puntos[id] || 0), true);
       }} catch (e) {{}}
+      // Encadenando con la pantalla apagada, el play con sonido
+      // puede quedar bloqueado hasta volver a la página: se arranca
+      // silenciado, que sí se acepta en fondo, y se quita el
+      // silencio en cuanto suena (ver PLAYING).
+      if (forzar && document.hidden && reproductor.mute) {{
+        t._silenciadoParaArrancar = true;
+        reproductor.mute();
+      }}
       reproductor.playVideo();
     }}
     return;
@@ -737,8 +768,15 @@ function crearReproductor(t) {{
       playerVars: {{ autoplay: 0, rel: 0, start: Math.floor(puntos[id] || 0) }},
       events: {{ onReady: e => {{
         aplicarVelocidad(e.target);
-        if (tarjetaReproduciendo === t && !t._pausadoPorUsuario)
+        if (tarjetaReproduciendo === t && !t._pausadoPorUsuario) {{
+          // Encadenando en fondo sin reproductor previo: también
+          // arranca silenciado y se desilencia al sonar.
+          if (t._esperandoArranque && document.hidden && e.target.mute) {{
+            t._silenciadoParaArrancar = true;
+            e.target.mute();
+          }}
           e.target.playVideo();
+        }}
         else if (tarjetaReproduciendo !== t) {{
           e.target.pauseVideo(); t._pausadoPorCambio = true;
         }}
@@ -754,7 +792,12 @@ function crearReproductor(t) {{
           t._sonando = true;
           t._intentosFondo = 0;
           t._esperandoArranque = false;
+          t._cargandoDesde = 0;
           t._avanceHecho = false;
+          if (t._silenciadoParaArrancar) {{
+            t._silenciadoParaArrancar = false;
+            if (e.target.unMute) e.target.unMute();
+          }}
           // Al reanudar tras una pausa YouTube a veces vuelve a 1x:
           // la velocidad del selector se reaplica en cuanto suena.
           aplicarVelocidad(e.target);
@@ -786,7 +829,16 @@ function crearReproductor(t) {{
           // pausa externa posterior ya lo encuentra sonando y con
           // la página oculta desde hace rato, y se respeta.
           const arranque = t._esperandoArranque && reanudando;
-          if (document.hidden &&
+          if (estabaSonando && tarjetaReproduciendo === t &&
+              e.target.getDuration && e.target.getDuration() > 0 &&
+              e.target.getCurrentTime() >= e.target.getDuration() - 1) {{
+            // Pausa justo al llegar al final, sin aviso de fin: con
+            // la pantalla apagada YouTube a veces pausa en vez de
+            // dar el vídeo por terminado, y tratarla como pausa
+            // externa paraba el audio de fondo y el encadenado no
+            // llegaba hasta encender la pantalla. Es el final.
+            alTerminar(t);
+          }} else if (document.hidden &&
               tarjetaReproduciendo === t && !t._pausaManual &&
               !t._pausadoPorCambio &&
               ((estabaSonando && (recienOculta || reanudando)) ||
@@ -871,7 +923,7 @@ function guardarPuntoActual() {{
     }} catch (e) {{}}
   }}
 }}
-setInterval(() => {{
+function barrido() {{
   const t = tarjetaReproduciendo;
   if (t) soloSuena(t);
   const estado = t && t._reproductor && t._reproductor.getPlayerState &&
@@ -894,12 +946,33 @@ setInterval(() => {{
     alTerminar(t);
   }} else if (t && t._esperandoArranque && !t._pausaManual &&
       window.YT &&
-      [-1, YT.PlayerState.PAUSED, YT.PlayerState.CUED]
-        .includes(estado)) {{
+      [-1, YT.PlayerState.PAUSED, YT.PlayerState.CUED,
+       YT.PlayerState.BUFFERING].includes(estado)) {{
     // El vídeo que encadenó sigue sin arrancar en fondo: se le pide
-    // otra vez, hasta que suene o pase la ventana de arranque.
+    // otra vez, silenciado, hasta que suene o pase la ventana de
+    // arranque. Si lleva un rato cargando sin sonar, también se le
+    // vuelve a pedir, por si quedó atascado en ese estado.
+    if (estado === YT.PlayerState.BUFFERING) {{
+      if (!t._cargandoDesde) t._cargandoDesde = Date.now();
+      if (Date.now() - t._cargandoDesde < 15000) return;
+      t._cargandoDesde = Date.now();
+    }} else t._cargandoDesde = 0;
+    if (t._reproductor.mute) {{
+      t._silenciadoParaArrancar = true;
+      t._reproductor.mute();
+    }}
     t._reproductor.playVideo();
+  }} else if (t && window.YT && estado === YT.PlayerState.PLAYING &&
+      t._reproductor.getDuration && t._reproductor.getDuration() > 0 &&
+      t._reproductor.getCurrentTime() >=
+        t._reproductor.getDuration() - 1 &&
+      t._posicionEstancada === t._reproductor.getCurrentTime()) {{
+    // Dice que suena pero la posición no avanza y está al final:
+    // terminó y el aviso de fin no llegó (pantalla apagada).
+    alTerminar(t);
   }} else if (t && window.YT && estado === YT.PlayerState.PLAYING) {{
+    t._posicionEstancada = t._reproductor.getCurrentTime
+      ? t._reproductor.getCurrentTime() : null;
     guardarPuntoActual();
     aplicarVelocidad(t._reproductor);
     posicionSesion(t);
@@ -915,7 +988,20 @@ setInterval(() => {{
     catch (e) {{}}
     posicionSesion(t);
   }}
-}}, 5000);
+}}
+setInterval(barrido, 5000);
+// Con la pantalla apagada los temporizadores pueden quedar
+// estrangulados o congelados hasta volver a la página, y entonces
+// el fin del vídeo no se detectaba y el siguiente solo empezaba al
+// encenderla. El audio de fondo, en cambio, sigue sonando y avisa
+// de su avance: ese aviso impulsa el mismo barrido cada segundo.
+let ultimoBarridoAudio = 0;
+audioFondo.addEventListener("timeupdate", () => {{
+  const ahora = Date.now();
+  if (ahora - ultimoBarridoAudio < 1000) return;
+  ultimoBarridoAudio = ahora;
+  barrido();
+}});
 // Al apagar o desconectar los auriculares Bluetooth, Android pasa el
 // sonido al altavoz y el vídeo seguiría sonando por ahí. La página no
 // recibe un aviso directo, pero sí el cambio de dispositivos de audio:
