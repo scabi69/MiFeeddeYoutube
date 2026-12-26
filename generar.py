@@ -1126,7 +1126,8 @@ def main():
     for i, linea in enumerate(lineas):
         if i:
             time.sleep(2)  # no pedir todos los canales de golpe
-        # «SINSHORTS» al final de la línea: de ese canal no se cargan
+        # «SINSHORTS» al final de la línea en canales.txt: de ese canal
+        # no se cargan
         # los shorts. Sin esa palabra, como hasta ahora, todos.
         sin_shorts = linea.upper().endswith("SINSHORTS")
         if sin_shorts:
