@@ -185,7 +185,10 @@ PLANTILLA = """<!DOCTYPE html>
 </head>
 <body>
 <header>
-  <h1>Novedades de YouTube</h1>
+  <div class="fila">
+    <h1>Novedades de YouTube</h1>
+    <button type="button" id="actualizar">Actualizar</button>
+  </div>
   <div class="fila">
     <span class="cuando">Actualizado: {actualizado}</span>
     <span class="cuando" id="contador"></span>
@@ -210,6 +213,10 @@ PLANTILLA = """<!DOCTYPE html>
 <script>
 const CLAVE = "videos-vistos";
 const vistos = new Set(JSON.parse(localStorage.getItem(CLAVE) || "[]"));
+document.getElementById("actualizar").addEventListener("click", () => {{
+  guardarPuntoActual();
+  location.reload();
+}});
 const ocultar = document.getElementById("ocultar");
 ocultar.checked = localStorage.getItem("ocultar-vistos") === "1";
 const siguiente = document.getElementById("siguiente");

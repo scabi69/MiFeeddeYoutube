@@ -258,6 +258,8 @@ siguiente automática. Los vídeos marcados como vistos no se pierden.
   la lista tal como se está viendo (canal y orden elegidos),
   también con la pantalla apagada; si no queda ninguno sin ver, se
   para. La opción se recuerda entre visitas.
+- 26-12-2026: botón «Actualizar» a la derecha del título, que
+  recarga la página guardando antes el punto del vídeo en curso.
 - 25-12-2026: el encadenado al siguiente vídeo también funciona
   con la ventana oculta o la pantalla apagada. Antes, si el aviso
   de fin del reproductor no llegaba en fondo, no se ponía el
