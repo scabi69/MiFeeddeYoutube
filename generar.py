@@ -85,7 +85,7 @@ def resolver_id(linea):
     raise ValueError(f"No encontré el ID de @{m.group(1)}")
 
 
-def videos_del_canal(channel_id):
+def videos_del_canal(channel_id, sin_shorts=False):
     datos = descargar(
         f"https://www.youtube.com/feeds/videos.xml?channel_id={channel_id}"
     )
@@ -96,6 +96,12 @@ def videos_del_canal(channel_id):
         vid = e.findtext("yt:videoId", default="", namespaces=NS)
         if not vid:
             continue
+        if sin_shorts:
+            # El enlace del RSS distingue los shorts: van a
+            # youtube.com/shorts/<id> en vez de a /watch?v=<id>.
+            enlace = e.find("atom:link", NS)
+            if enlace is not None and "/shorts/" in enlace.get("href", ""):
+                continue
         grupo = e.find("media:group", NS)
         miniatura = ""
         if grupo is not None:
@@ -1120,8 +1126,13 @@ def main():
     for i, linea in enumerate(lineas):
         if i:
             time.sleep(2)  # no pedir todos los canales de golpe
+        # «SINSHORTS» al final de la línea: de ese canal no se cargan
+        # los shorts. Sin esa palabra, como hasta ahora, todos.
+        sin_shorts = linea.upper().endswith("SINSHORTS")
+        if sin_shorts:
+            linea = linea[: -len("SINSHORTS")].strip()
         try:
-            canal, videos = videos_del_canal(resolver_id(linea))
+            canal, videos = videos_del_canal(resolver_id(linea), sin_shorts)
             print(f"{canal}: {len(videos)} vídeos")
             todos.extend(videos)
         except Exception as e:  # un canal caído no debe tumbar la página
