@@ -66,6 +66,10 @@ Pages. También genera un RSS combinado con todos los canales mezclados.
   un vídeo suena la página mantiene un audio casi silencioso en bucle y
   se anuncia en los controles multimedia del sistema (pantalla de
   bloqueo), y si YouTube pausa al apagar la pantalla se le pide seguir.
+  Los controles de los auriculares Bluetooth y de la pantalla de
+  bloqueo avanzan y retroceden 10 segundos, como la doble pulsación
+  en YouTube —«siguiente/anterior pista» se traduce a saltos de
+  segundos, no a cambio de vídeo—.
   Al pausar con los auriculares o la pantalla de bloqueo, el audio de
   fondo se para —nada suena en pausa— y la sesión multimedia queda
   declarada en pausa, con su título y posición, reafirmándose durante
@@ -258,6 +262,11 @@ siguiente automática. Los vídeos marcados como vistos no se pierden.
   la lista tal como se está viendo (canal y orden elegidos),
   también con la pantalla apagada; si no queda ninguno sin ver, se
   para. La opción se recuerda entre visitas.
+- 26-12-2026: controles Bluetooth y de pantalla de bloqueo para
+  avanzar y retroceder 10 segundos, como la doble pulsación en
+  YouTube: «siguiente/anterior pista» de los auriculares y
+  seekforward/seekbackward se traducen a saltos de segundos, no
+  a cambio de vídeo.
 - 26-12-2026: encadenado con la pantalla apagada reforzado tras
   la prueba de Xabi (no avanzaba hasta encenderla): el barrido que
   detecta el fin también lo impulsa el audio de fondo, que sigue

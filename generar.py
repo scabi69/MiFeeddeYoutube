@@ -488,14 +488,41 @@ function sesionMultimedia(t, estado) {{
       pararFondo();
       navigator.mediaSession.playbackState = "none";
     }});
-    navigator.mediaSession.setActionHandler("seekbackward", () => {{
-      if (t._reproductor && t._reproductor.seekTo)
-        t._reproductor.seekTo(
-          Math.max(0, t._reproductor.getCurrentTime() - 10), true);
-    }});
-    navigator.mediaSession.setActionHandler("seekforward", () => {{
-      if (t._reproductor && t._reproductor.seekTo)
-        t._reproductor.seekTo(t._reproductor.getCurrentTime() + 10, true);
+    // Avanzar y retroceder segundos, como la doble pulsación en
+    // YouTube, no cambiar de vídeo. Los auriculares Bluetooth
+    // suelen mandar «siguiente/anterior pista» con la doble o
+    // triple pulsación, y la pantalla de bloqueo manda
+    // seekbackward/seekforward: todo eso se traduce aquí a
+    // saltar 10 segundos (o los que pida el sistema).
+    const saltar = segundos => {{
+      if (!t._reproductor || !t._reproductor.seekTo ||
+          !t._reproductor.getCurrentTime) return;
+      const duracion = t._reproductor.getDuration
+        ? t._reproductor.getDuration() || 0 : 0;
+      let destino = t._reproductor.getCurrentTime() + segundos;
+      if (destino < 0) destino = 0;
+      if (duracion && destino > duracion) destino = duracion;
+      t._reproductor.seekTo(destino, true);
+      guardarPunto(t.dataset.id, destino, duracion);
+      posicionSesion(t);
+    }};
+    navigator.mediaSession.setActionHandler("seekbackward",
+      detalles => saltar(-((detalles && detalles.seekOffset) || 10)));
+    navigator.mediaSession.setActionHandler("seekforward",
+      detalles => saltar((detalles && detalles.seekOffset) || 10));
+    navigator.mediaSession.setActionHandler("nexttrack",
+      () => saltar(10));
+    navigator.mediaSession.setActionHandler("previoustrack",
+      () => saltar(-10));
+    navigator.mediaSession.setActionHandler("seekto", detalles => {{
+      if (detalles && typeof detalles.seekTime === "number" &&
+          t._reproductor && t._reproductor.seekTo) {{
+        t._reproductor.seekTo(detalles.seekTime, true);
+        guardarPunto(t.dataset.id, detalles.seekTime,
+          t._reproductor.getDuration
+            ? t._reproductor.getDuration() || 0 : 0);
+        posicionSesion(t);
+      }}
     }});
   }} catch (e) {{}}
 }}
