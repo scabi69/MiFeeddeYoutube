@@ -10,6 +10,7 @@ on:
   push: # al subir una versión nueva, regenerar la página al momento
     paths:
       - generar.py
+      - canales.txt
       - .github/workflows/actualizar.yml
   workflow_dispatch: # botón para actualizar a mano cuando quieras
     inputs:
