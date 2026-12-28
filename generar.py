@@ -160,14 +160,37 @@ PLANTILLA = """<!DOCTYPE html>
      sería más alta que la pantalla y la parte inferior del reproductor
      —la fila de botones bajo la barra de progreso— quedaría fuera.
      Aquí ocupa la pantalla entera y YouTube centra el vídeo dentro. */
-  .video .mini:fullscreen, .video iframe:fullscreen {{
-    width: 100vw; height: 100vh; height: 100dvh; aspect-ratio: auto;
-    margin: 0; max-width: none; max-height: none; background: #000; }}
-  .video .mini:-webkit-full-screen, .video iframe:-webkit-full-screen {{
-    width: 100vw; height: 100vh; aspect-ratio: auto;
-    margin: 0; max-width: none; max-height: none; background: #000; }}
-  .video .mini:fullscreen iframe {{ width: 100%; height: 100%; }}
-  .video .mini:-webkit-full-screen iframe {{ width: 100%; height: 100%; }}
+  /* La caja ocupa el hueco de pantalla completa que da el sistema
+     (100%, no 100vw/100dvh: con muesca o barras, 100vw desborda y
+     el vídeo quedaba desplazado) y centra el reproductor 16/9:
+     en apaisado sobra ancho y queda centrado en horizontal, en
+     retrato sobra alto y queda centrado en vertical. */
+  .video .mini:fullscreen, .video .mini:-webkit-full-screen {{
+    width: 100%; height: 100%; aspect-ratio: auto; margin: 0;
+    max-width: none; max-height: none; background: #000;
+    display: flex; align-items: center; justify-content: center; }}
+  .video .mini:fullscreen iframe,
+  .video .mini:-webkit-full-screen iframe {{
+    width: min(100%, calc(100dvh * 16 / 9)); height: auto;
+    aspect-ratio: 16/9; max-height: 100%; }}
+  .video iframe:fullscreen, .video iframe:-webkit-full-screen {{
+    width: 100%; height: 100%; margin: 0;
+    max-width: none; max-height: none; background: #000; }}
+  /* Mini reproductor flotante (PiP dentro de la página): el vídeo
+     queda fijo en una esquina mientras se recorre la lista. Es
+     solo CSS sobre la misma caja, sin moverla en el documento,
+     para que el reproductor no se recargue ni pierda el punto. */
+  .video.en-mini .mini:not(:fullscreen) {{
+    position: fixed; right: .6rem; bottom: .6rem; z-index: 50;
+    width: min(62vw, 340px); aspect-ratio: 16/9;
+    border-radius: 8px; overflow: hidden;
+    box-shadow: 0 4px 24px rgba(0,0,0,.7); }}
+  .video .cerrar-mini {{ display: none; }}
+  .video.en-mini .cerrar-mini {{
+    display: block; position: absolute; top: .25rem; right: .25rem;
+    z-index: 2; margin: 0; padding: .1rem .45rem;
+    background: rgba(0,0,0,.65); color: #fff; border-radius: 6px; }}
+  .video .mini:fullscreen .cerrar-mini {{ display: none; }}
   .video .play {{ position: absolute; inset: 0; display: grid; place-items: center;
                   font-size: 3rem; color: #fff; text-shadow: 0 2px 12px #000; }}
   .video .info {{ padding: .7rem .9rem; }}
@@ -654,6 +677,16 @@ function alTerminar(t) {{
     ? siguienteSinVer(t) : null;
   if (proximo) {{
     reproducir(proximo, true);
+    // Si el que termina estaba en mini, el mini pasa al que empieza.
+    if (t.classList.contains("en-mini")) {{
+      t.classList.remove("en-mini"); t.style.paddingTop = "";
+      t.querySelector(".pip").textContent = "Mini";
+      // El hueco que deja la caja en su tarjeta: ancho de la
+      // tarjeta por 9/16 (vale también en pantalla completa).
+      proximo.style.paddingTop = (proximo.clientWidth * 9 / 16) + "px";
+      proximo.classList.add("en-mini");
+      proximo.querySelector(".pip").textContent = "Cerrar mini";
+    }}
     if (document.fullscreenElement) {{
       const miniProximo = proximo.querySelector(".mini");
       if (miniProximo.requestFullscreen) {{
@@ -801,6 +834,8 @@ function crearReproductor(t) {{
   const mini = t.querySelector(".mini");
   if (mini.querySelector("iframe")) return;
   mini.innerHTML = '<div id="reproductor-' + id + '"></div>';
+  // Vaciar la caja se llevó la ✕ del mini reproductor: se repone.
+  if (t._cerrarMini) mini.appendChild(t._cerrarMini);
   cargarApi().then(() => {{
     if (t._reproductor) return;
     t._reproductor = new YT.Player("reproductor-" + id, {{
@@ -922,6 +957,44 @@ document.querySelectorAll(".video").forEach(t => {{
     reproducir(t);
     const mini = t.querySelector(".mini");
     if (mini.requestFullscreen) mini.requestFullscreen();
+  }});
+  // Mini reproductor flotante: solo uno a la vez. Al fijar la caja
+  // en la esquina, la tarjeta conserva su hueco con un relleno
+  // superior de la misma altura, para que la lista no salte.
+  const botonMini = t.querySelector(".pip");
+  const cerrarMini = document.createElement("button");
+  cerrarMini.type = "button";
+  cerrarMini.className = "cerrar-mini";
+  cerrarMini.textContent = "✕";
+  cerrarMini.title = "Cerrar el mini reproductor";
+  cerrarMini.setAttribute("aria-label", "Cerrar el mini reproductor");
+  t._cerrarMini = cerrarMini;
+  t.querySelector(".mini").appendChild(cerrarMini);
+  function ponerMini(activo) {{
+    const mini = t.querySelector(".mini");
+    if (activo) {{
+      document.querySelectorAll(".video.en-mini").forEach(o => {{
+        if (o !== t) {{
+          o.classList.remove("en-mini");
+          o.style.paddingTop = "";
+          o.querySelector(".pip").textContent = "Mini";
+        }}
+      }});
+      reproducir(t);
+      t.style.paddingTop = mini.offsetHeight + "px";
+      t.classList.add("en-mini");
+      botonMini.textContent = "Cerrar mini";
+    }} else {{
+      t.classList.remove("en-mini");
+      t.style.paddingTop = "";
+      botonMini.textContent = "Mini";
+    }}
+  }}
+  botonMini.addEventListener("click",
+    () => ponerMini(!t.classList.contains("en-mini")));
+  cerrarMini.addEventListener("click", e => {{
+    e.stopPropagation();
+    ponerMini(false);
   }});
   t.querySelector(".en-youtube").addEventListener("click", () => {{
     // En la página de YouTube la reproducción en segundo plano de
@@ -1187,6 +1260,7 @@ TARJETA = """<article class="video" data-id="{id}" data-canal="{canal}">
     <div class="meta">{canal} · {fecha} <span class="duracion"></span><span class="punto"></span></div>
     <button type="button" class="visto-btn">Marcar como visto</button>
     <button type="button" class="completa">Pantalla completa</button>
+    <button type="button" class="pip" title="Mini reproductor flotante en una esquina mientras recorres la lista">Mini</button>
     <button type="button" class="en-youtube"
       title="Abre el vídeo en YouTube, donde Brave sigue sonando con la pantalla apagada">Abrir en YouTube</button>
   </div>

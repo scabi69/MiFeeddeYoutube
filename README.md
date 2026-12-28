@@ -53,8 +53,15 @@ Pages. También genera un RSS combinado con todos los canales mezclados.
 - Botón en cada vídeo para marcarlo o desmarcarlo como visto a mano, y
   botón **Pantalla completa** que reproduce el vídeo a pantalla completa
   (si ya se está reproduciendo, lo amplía sin reiniciarlo). En pantalla
-  completa el vídeo va centrado y se ven todos los controles del
-  reproductor, también en pantallas más panorámicas que 16/9.
+  completa el reproductor 16/9 va centrado de verdad: en apaisado en
+  horizontal y en retrato en vertical, con todos sus controles a la
+  vista. Y botón **Mini**: deja el vídeo en un mini reproductor
+  flotante en una esquina mientras se recorre la lista, sin recargarlo
+  ni perder el punto (se cierra con su ✕ o con «Cerrar mini»; si
+  encadena al siguiente, el mini pasa a ese vídeo). Es un PiP dentro
+  de la página: el PiP sobre otras aplicaciones no es posible con el
+  reproductor incrustado de YouTube en Brave, porque el vídeo vive
+  dentro de un marco de youtube.com al que la página no puede acceder.
 - Selector **Velocidad** en la cabecera (0,5× a 2×): la velocidad elegida
   se aplica a todos los vídeos que se reproduzcan y también al que esté
   sonando si se cambia sobre la marcha. Recuerda la última elección y
@@ -300,3 +307,10 @@ siguiente automática. Los vídeos marcados como vistos no se pierden.
   ver; selector de canal (máximo media página) y velocidad; y
   «Ocultar reproducidos», «Reproducir siguiente» y el botón
   «Orden ↑/↓» según vayan recientes o antiguos primero.
+- 28-12-2026: pantalla completa centrada de verdad (la caja usa
+  el hueco que da el sistema y centra el reproductor 16/9: en
+  apaisado en horizontal y en retrato en vertical) y botón
+  «Mini» por vídeo, un mini reproductor flotante en una esquina
+  mientras se recorre la lista, sin recargar el reproductor. El
+  PiP sobre otras aplicaciones no es posible con el reproductor
+  incrustado de YouTube en Brave.
