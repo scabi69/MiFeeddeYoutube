@@ -35,14 +35,37 @@
      sería más alta que la pantalla y la parte inferior del reproductor
      —la fila de botones bajo la barra de progreso— quedaría fuera.
      Aquí ocupa la pantalla entera y YouTube centra el vídeo dentro. */
-  .video .mini:fullscreen, .video iframe:fullscreen {
-    width: 100vw; height: 100vh; height: 100dvh; aspect-ratio: auto;
-    margin: 0; max-width: none; max-height: none; background: #000; }
-  .video .mini:-webkit-full-screen, .video iframe:-webkit-full-screen {
-    width: 100vw; height: 100vh; aspect-ratio: auto;
-    margin: 0; max-width: none; max-height: none; background: #000; }
-  .video .mini:fullscreen iframe { width: 100%; height: 100%; }
-  .video .mini:-webkit-full-screen iframe { width: 100%; height: 100%; }
+  /* La caja ocupa el hueco de pantalla completa que da el sistema
+     (100%, no 100vw/100dvh: con muesca o barras, 100vw desborda y
+     el vídeo quedaba desplazado) y centra el reproductor 16/9:
+     en apaisado sobra ancho y queda centrado en horizontal, en
+     retrato sobra alto y queda centrado en vertical. */
+  .video .mini:fullscreen, .video .mini:-webkit-full-screen {
+    width: 100%; height: 100%; aspect-ratio: auto; margin: 0;
+    max-width: none; max-height: none; background: #000;
+    display: flex; align-items: center; justify-content: center; }
+  .video .mini:fullscreen iframe,
+  .video .mini:-webkit-full-screen iframe {
+    width: min(100%, calc(100dvh * 16 / 9)); height: auto;
+    aspect-ratio: 16/9; max-height: 100%; }
+  .video iframe:fullscreen, .video iframe:-webkit-full-screen {
+    width: 100%; height: 100%; margin: 0;
+    max-width: none; max-height: none; background: #000; }
+  /* Mini reproductor flotante (PiP dentro de la página): el vídeo
+     queda fijo en una esquina mientras se recorre la lista. Es
+     solo CSS sobre la misma caja, sin moverla en el documento,
+     para que el reproductor no se recargue ni pierda el punto. */
+  .video.en-mini .mini:not(:fullscreen) {
+    position: fixed; right: .6rem; bottom: .6rem; z-index: 50;
+    width: min(62vw, 340px); aspect-ratio: 16/9;
+    border-radius: 8px; overflow: hidden;
+    box-shadow: 0 4px 24px rgba(0,0,0,.7); }
+  .video .cerrar-mini { display: none; }
+  .video.en-mini .cerrar-mini {
+    display: block; position: absolute; top: .25rem; right: .25rem;
+    z-index: 2; margin: 0; padding: .1rem .45rem;
+    background: rgba(0,0,0,.65); color: #fff; border-radius: 6px; }
+  .video .mini:fullscreen .cerrar-mini { display: none; }
   .video .play { position: absolute; inset: 0; display: grid; place-items: center;
                   font-size: 3rem; color: #fff; text-shadow: 0 2px 12px #000; }
   .video .info { padding: .7rem .9rem; }
@@ -71,7 +94,7 @@
     <button type="button" id="actualizar">Actualizar</button>
   </div>
   <div class="fila">
-    <span class="cuando">Actualizado: 28/12/26 09:33</span>
+    <span class="cuando">Actualizado: 28/12/26 21:24</span>
     <span class="cuando" id="contador"></span>
   </div>
   <div class="fila fila-canal">
@@ -89,6 +112,42 @@
   </div>
 </header>
 <main>
+<article class="video" data-id="si1anrps-lk" data-canal="SCPC Informática">
+  <div class="mini"><img loading="lazy" src="https://i4.ytimg.com/vi/si1anrps-lk/hqdefault.jpg" alt=""><span class="play">▶</span></div>
+  <div class="info">
+    <h2>🔓 Tu WiFi no es tan privado</h2>
+    <div class="meta">SCPC Informática · 28/12/2026 20:03 <span class="duracion"></span><span class="punto"></span></div>
+    <button type="button" class="visto-btn">Marcar como visto</button>
+    <button type="button" class="completa">Pantalla completa</button>
+    <button type="button" class="pip" title="Mini reproductor flotante en una esquina mientras recorres la lista">Mini</button>
+    <button type="button" class="en-youtube"
+      title="Abre el vídeo en YouTube, donde Brave sigue sonando con la pantalla apagada">Abrir en YouTube</button>
+  </div>
+</article>
+<article class="video" data-id="7sIS_RT8lsY" data-canal="Fabián C. Barrio">
+  <div class="mini"><img loading="lazy" src="https://i4.ytimg.com/vi/7sIS_RT8lsY/hqdefault.jpg" alt=""><span class="play">▶</span></div>
+  <div class="info">
+    <h2>EL AÑO DEL ODIO - Especial Inocentes 2026</h2>
+    <div class="meta">Fabián C. Barrio · 28/12/2026 20:00 <span class="duracion"></span><span class="punto"></span></div>
+    <button type="button" class="visto-btn">Marcar como visto</button>
+    <button type="button" class="completa">Pantalla completa</button>
+    <button type="button" class="pip" title="Mini reproductor flotante en una esquina mientras recorres la lista">Mini</button>
+    <button type="button" class="en-youtube"
+      title="Abre el vídeo en YouTube, donde Brave sigue sonando con la pantalla apagada">Abrir en YouTube</button>
+  </div>
+</article>
+<article class="video" data-id="KaTm60MI0RA" data-canal="Fernando Díaz Villanueva">
+  <div class="mini"><img loading="lazy" src="https://i4.ytimg.com/vi/KaTm60MI0RA/hqdefault.jpg" alt=""><span class="play">▶</span></div>
+  <div class="info">
+    <h2>¿El retorno del Rey?</h2>
+    <div class="meta">Fernando Díaz Villanueva · 28/12/2026 19:08 <span class="duracion"></span><span class="punto"></span></div>
+    <button type="button" class="visto-btn">Marcar como visto</button>
+    <button type="button" class="completa">Pantalla completa</button>
+    <button type="button" class="pip" title="Mini reproductor flotante en una esquina mientras recorres la lista">Mini</button>
+    <button type="button" class="en-youtube"
+      title="Abre el vídeo en YouTube, donde Brave sigue sonando con la pantalla apagada">Abrir en YouTube</button>
+  </div>
+</article>
 <article class="video" data-id="nPyrltNubKo" data-canal="Yoyo Fernández">
   <div class="mini"><img loading="lazy" src="https://i3.ytimg.com/vi/nPyrltNubKo/hqdefault.jpg" alt=""><span class="play">▶</span></div>
   <div class="info">
@@ -96,6 +155,7 @@
     <div class="meta">Yoyo Fernández · 28/12/2026 08:15 <span class="duracion"></span><span class="punto"></span></div>
     <button type="button" class="visto-btn">Marcar como visto</button>
     <button type="button" class="completa">Pantalla completa</button>
+    <button type="button" class="pip" title="Mini reproductor flotante en una esquina mientras recorres la lista">Mini</button>
     <button type="button" class="en-youtube"
       title="Abre el vídeo en YouTube, donde Brave sigue sonando con la pantalla apagada">Abrir en YouTube</button>
   </div>
@@ -107,6 +167,7 @@
     <div class="meta">Fernando Díaz Villanueva · 28/12/2026 00:30 <span class="duracion"></span><span class="punto"></span></div>
     <button type="button" class="visto-btn">Marcar como visto</button>
     <button type="button" class="completa">Pantalla completa</button>
+    <button type="button" class="pip" title="Mini reproductor flotante en una esquina mientras recorres la lista">Mini</button>
     <button type="button" class="en-youtube"
       title="Abre el vídeo en YouTube, donde Brave sigue sonando con la pantalla apagada">Abrir en YouTube</button>
   </div>
@@ -118,6 +179,7 @@
     <div class="meta">Yoyo Fernández · 27/12/2026 20:10 <span class="duracion"></span><span class="punto"></span></div>
     <button type="button" class="visto-btn">Marcar como visto</button>
     <button type="button" class="completa">Pantalla completa</button>
+    <button type="button" class="pip" title="Mini reproductor flotante en una esquina mientras recorres la lista">Mini</button>
     <button type="button" class="en-youtube"
       title="Abre el vídeo en YouTube, donde Brave sigue sonando con la pantalla apagada">Abrir en YouTube</button>
   </div>
@@ -129,6 +191,7 @@
     <div class="meta">Fernando Díaz Villanueva · 27/12/2026 18:06 <span class="duracion"></span><span class="punto"></span></div>
     <button type="button" class="visto-btn">Marcar como visto</button>
     <button type="button" class="completa">Pantalla completa</button>
+    <button type="button" class="pip" title="Mini reproductor flotante en una esquina mientras recorres la lista">Mini</button>
     <button type="button" class="en-youtube"
       title="Abre el vídeo en YouTube, donde Brave sigue sonando con la pantalla apagada">Abrir en YouTube</button>
   </div>
@@ -140,6 +203,7 @@
     <div class="meta">Fernando Díaz Villanueva · 26/12/2026 20:36 <span class="duracion"></span><span class="punto"></span></div>
     <button type="button" class="visto-btn">Marcar como visto</button>
     <button type="button" class="completa">Pantalla completa</button>
+    <button type="button" class="pip" title="Mini reproductor flotante en una esquina mientras recorres la lista">Mini</button>
     <button type="button" class="en-youtube"
       title="Abre el vídeo en YouTube, donde Brave sigue sonando con la pantalla apagada">Abrir en YouTube</button>
   </div>
@@ -151,6 +215,7 @@
     <div class="meta">Fernando Díaz Villanueva · 25/12/2026 18:32 <span class="duracion"></span><span class="punto"></span></div>
     <button type="button" class="visto-btn">Marcar como visto</button>
     <button type="button" class="completa">Pantalla completa</button>
+    <button type="button" class="pip" title="Mini reproductor flotante en una esquina mientras recorres la lista">Mini</button>
     <button type="button" class="en-youtube"
       title="Abre el vídeo en YouTube, donde Brave sigue sonando con la pantalla apagada">Abrir en YouTube</button>
   </div>
@@ -162,6 +227,7 @@
     <div class="meta">Fabián C. Barrio · 25/12/2026 09:47 <span class="duracion"></span><span class="punto"></span></div>
     <button type="button" class="visto-btn">Marcar como visto</button>
     <button type="button" class="completa">Pantalla completa</button>
+    <button type="button" class="pip" title="Mini reproductor flotante en una esquina mientras recorres la lista">Mini</button>
     <button type="button" class="en-youtube"
       title="Abre el vídeo en YouTube, donde Brave sigue sonando con la pantalla apagada">Abrir en YouTube</button>
   </div>
@@ -173,6 +239,7 @@
     <div class="meta">Fernando Díaz Villanueva · 25/12/2026 00:30 <span class="duracion"></span><span class="punto"></span></div>
     <button type="button" class="visto-btn">Marcar como visto</button>
     <button type="button" class="completa">Pantalla completa</button>
+    <button type="button" class="pip" title="Mini reproductor flotante en una esquina mientras recorres la lista">Mini</button>
     <button type="button" class="en-youtube"
       title="Abre el vídeo en YouTube, donde Brave sigue sonando con la pantalla apagada">Abrir en YouTube</button>
   </div>
@@ -184,6 +251,7 @@
     <div class="meta">Fernando Díaz Villanueva · 24/12/2026 17:08 <span class="duracion"></span><span class="punto"></span></div>
     <button type="button" class="visto-btn">Marcar como visto</button>
     <button type="button" class="completa">Pantalla completa</button>
+    <button type="button" class="pip" title="Mini reproductor flotante en una esquina mientras recorres la lista">Mini</button>
     <button type="button" class="en-youtube"
       title="Abre el vídeo en YouTube, donde Brave sigue sonando con la pantalla apagada">Abrir en YouTube</button>
   </div>
@@ -195,6 +263,7 @@
     <div class="meta">Fernando Díaz Villanueva · 24/12/2026 15:14 <span class="duracion"></span><span class="punto"></span></div>
     <button type="button" class="visto-btn">Marcar como visto</button>
     <button type="button" class="completa">Pantalla completa</button>
+    <button type="button" class="pip" title="Mini reproductor flotante en una esquina mientras recorres la lista">Mini</button>
     <button type="button" class="en-youtube"
       title="Abre el vídeo en YouTube, donde Brave sigue sonando con la pantalla apagada">Abrir en YouTube</button>
   </div>
@@ -206,6 +275,7 @@
     <div class="meta">Fernando Díaz Villanueva · 24/12/2026 00:30 <span class="duracion"></span><span class="punto"></span></div>
     <button type="button" class="visto-btn">Marcar como visto</button>
     <button type="button" class="completa">Pantalla completa</button>
+    <button type="button" class="pip" title="Mini reproductor flotante en una esquina mientras recorres la lista">Mini</button>
     <button type="button" class="en-youtube"
       title="Abre el vídeo en YouTube, donde Brave sigue sonando con la pantalla apagada">Abrir en YouTube</button>
   </div>
@@ -217,6 +287,7 @@
     <div class="meta">SCPC Informática · 23/12/2026 20:47 <span class="duracion"></span><span class="punto"></span></div>
     <button type="button" class="visto-btn">Marcar como visto</button>
     <button type="button" class="completa">Pantalla completa</button>
+    <button type="button" class="pip" title="Mini reproductor flotante en una esquina mientras recorres la lista">Mini</button>
     <button type="button" class="en-youtube"
       title="Abre el vídeo en YouTube, donde Brave sigue sonando con la pantalla apagada">Abrir en YouTube</button>
   </div>
@@ -228,6 +299,7 @@
     <div class="meta">Fernando Díaz Villanueva · 23/12/2026 12:42 <span class="duracion"></span><span class="punto"></span></div>
     <button type="button" class="visto-btn">Marcar como visto</button>
     <button type="button" class="completa">Pantalla completa</button>
+    <button type="button" class="pip" title="Mini reproductor flotante en una esquina mientras recorres la lista">Mini</button>
     <button type="button" class="en-youtube"
       title="Abre el vídeo en YouTube, donde Brave sigue sonando con la pantalla apagada">Abrir en YouTube</button>
   </div>
@@ -239,6 +311,7 @@
     <div class="meta">Fernando Díaz Villanueva · 23/12/2026 00:30 <span class="duracion"></span><span class="punto"></span></div>
     <button type="button" class="visto-btn">Marcar como visto</button>
     <button type="button" class="completa">Pantalla completa</button>
+    <button type="button" class="pip" title="Mini reproductor flotante en una esquina mientras recorres la lista">Mini</button>
     <button type="button" class="en-youtube"
       title="Abre el vídeo en YouTube, donde Brave sigue sonando con la pantalla apagada">Abrir en YouTube</button>
   </div>
@@ -250,6 +323,7 @@
     <div class="meta">SCPC Informática · 22/12/2026 20:08 <span class="duracion"></span><span class="punto"></span></div>
     <button type="button" class="visto-btn">Marcar como visto</button>
     <button type="button" class="completa">Pantalla completa</button>
+    <button type="button" class="pip" title="Mini reproductor flotante en una esquina mientras recorres la lista">Mini</button>
     <button type="button" class="en-youtube"
       title="Abre el vídeo en YouTube, donde Brave sigue sonando con la pantalla apagada">Abrir en YouTube</button>
   </div>
@@ -261,6 +335,7 @@
     <div class="meta">Fernando Díaz Villanueva · 22/12/2026 00:30 <span class="duracion"></span><span class="punto"></span></div>
     <button type="button" class="visto-btn">Marcar como visto</button>
     <button type="button" class="completa">Pantalla completa</button>
+    <button type="button" class="pip" title="Mini reproductor flotante en una esquina mientras recorres la lista">Mini</button>
     <button type="button" class="en-youtube"
       title="Abre el vídeo en YouTube, donde Brave sigue sonando con la pantalla apagada">Abrir en YouTube</button>
   </div>
@@ -272,6 +347,7 @@
     <div class="meta">SCPC Informática · 21/12/2026 20:13 <span class="duracion"></span><span class="punto"></span></div>
     <button type="button" class="visto-btn">Marcar como visto</button>
     <button type="button" class="completa">Pantalla completa</button>
+    <button type="button" class="pip" title="Mini reproductor flotante en una esquina mientras recorres la lista">Mini</button>
     <button type="button" class="en-youtube"
       title="Abre el vídeo en YouTube, donde Brave sigue sonando con la pantalla apagada">Abrir en YouTube</button>
   </div>
@@ -283,6 +359,7 @@
     <div class="meta">Fabián C. Barrio · 21/12/2026 20:00 <span class="duracion"></span><span class="punto"></span></div>
     <button type="button" class="visto-btn">Marcar como visto</button>
     <button type="button" class="completa">Pantalla completa</button>
+    <button type="button" class="pip" title="Mini reproductor flotante en una esquina mientras recorres la lista">Mini</button>
     <button type="button" class="en-youtube"
       title="Abre el vídeo en YouTube, donde Brave sigue sonando con la pantalla apagada">Abrir en YouTube</button>
   </div>
@@ -294,6 +371,7 @@
     <div class="meta">Fernando Díaz Villanueva · 21/12/2026 18:06 <span class="duracion"></span><span class="punto"></span></div>
     <button type="button" class="visto-btn">Marcar como visto</button>
     <button type="button" class="completa">Pantalla completa</button>
+    <button type="button" class="pip" title="Mini reproductor flotante en una esquina mientras recorres la lista">Mini</button>
     <button type="button" class="en-youtube"
       title="Abre el vídeo en YouTube, donde Brave sigue sonando con la pantalla apagada">Abrir en YouTube</button>
   </div>
@@ -305,6 +383,7 @@
     <div class="meta">El Bar Domótico · 21/12/2026 10:00 <span class="duracion"></span><span class="punto"></span></div>
     <button type="button" class="visto-btn">Marcar como visto</button>
     <button type="button" class="completa">Pantalla completa</button>
+    <button type="button" class="pip" title="Mini reproductor flotante en una esquina mientras recorres la lista">Mini</button>
     <button type="button" class="en-youtube"
       title="Abre el vídeo en YouTube, donde Brave sigue sonando con la pantalla apagada">Abrir en YouTube</button>
   </div>
@@ -316,6 +395,7 @@
     <div class="meta">Fernando Díaz Villanueva · 21/12/2026 00:30 <span class="duracion"></span><span class="punto"></span></div>
     <button type="button" class="visto-btn">Marcar como visto</button>
     <button type="button" class="completa">Pantalla completa</button>
+    <button type="button" class="pip" title="Mini reproductor flotante en una esquina mientras recorres la lista">Mini</button>
     <button type="button" class="en-youtube"
       title="Abre el vídeo en YouTube, donde Brave sigue sonando con la pantalla apagada">Abrir en YouTube</button>
   </div>
@@ -327,6 +407,7 @@
     <div class="meta">Fernando Díaz Villanueva · 20/12/2026 22:04 <span class="duracion"></span><span class="punto"></span></div>
     <button type="button" class="visto-btn">Marcar como visto</button>
     <button type="button" class="completa">Pantalla completa</button>
+    <button type="button" class="pip" title="Mini reproductor flotante en una esquina mientras recorres la lista">Mini</button>
     <button type="button" class="en-youtube"
       title="Abre el vídeo en YouTube, donde Brave sigue sonando con la pantalla apagada">Abrir en YouTube</button>
   </div>
@@ -338,6 +419,7 @@
     <div class="meta">Yoyo Fernández · 20/12/2026 02:03 <span class="duracion"></span><span class="punto"></span></div>
     <button type="button" class="visto-btn">Marcar como visto</button>
     <button type="button" class="completa">Pantalla completa</button>
+    <button type="button" class="pip" title="Mini reproductor flotante en una esquina mientras recorres la lista">Mini</button>
     <button type="button" class="en-youtube"
       title="Abre el vídeo en YouTube, donde Brave sigue sonando con la pantalla apagada">Abrir en YouTube</button>
   </div>
@@ -349,17 +431,7 @@
     <div class="meta">SCPC Informática · 18/12/2026 20:51 <span class="duracion"></span><span class="punto"></span></div>
     <button type="button" class="visto-btn">Marcar como visto</button>
     <button type="button" class="completa">Pantalla completa</button>
-    <button type="button" class="en-youtube"
-      title="Abre el vídeo en YouTube, donde Brave sigue sonando con la pantalla apagada">Abrir en YouTube</button>
-  </div>
-</article>
-<article class="video" data-id="akkiWuyBrXM" data-canal="Fernando Díaz Villanueva">
-  <div class="mini"><img loading="lazy" src="https://i2.ytimg.com/vi/akkiWuyBrXM/hqdefault.jpg" alt=""><span class="play">▶</span></div>
-  <div class="info">
-    <h2>Cuando el mundo quiso ser español</h2>
-    <div class="meta">Fernando Díaz Villanueva · 18/12/2026 00:30 <span class="duracion"></span><span class="punto"></span></div>
-    <button type="button" class="visto-btn">Marcar como visto</button>
-    <button type="button" class="completa">Pantalla completa</button>
+    <button type="button" class="pip" title="Mini reproductor flotante en una esquina mientras recorres la lista">Mini</button>
     <button type="button" class="en-youtube"
       title="Abre el vídeo en YouTube, donde Brave sigue sonando con la pantalla apagada">Abrir en YouTube</button>
   </div>
@@ -371,6 +443,7 @@
     <div class="meta">SCPC Informática · 17/12/2026 20:50 <span class="duracion"></span><span class="punto"></span></div>
     <button type="button" class="visto-btn">Marcar como visto</button>
     <button type="button" class="completa">Pantalla completa</button>
+    <button type="button" class="pip" title="Mini reproductor flotante en una esquina mientras recorres la lista">Mini</button>
     <button type="button" class="en-youtube"
       title="Abre el vídeo en YouTube, donde Brave sigue sonando con la pantalla apagada">Abrir en YouTube</button>
   </div>
@@ -382,6 +455,7 @@
     <div class="meta">SCPC Informática · 16/12/2026 21:03 <span class="duracion"></span><span class="punto"></span></div>
     <button type="button" class="visto-btn">Marcar como visto</button>
     <button type="button" class="completa">Pantalla completa</button>
+    <button type="button" class="pip" title="Mini reproductor flotante en una esquina mientras recorres la lista">Mini</button>
     <button type="button" class="en-youtube"
       title="Abre el vídeo en YouTube, donde Brave sigue sonando con la pantalla apagada">Abrir en YouTube</button>
   </div>
@@ -393,6 +467,7 @@
     <div class="meta">Fabián C. Barrio · 16/12/2026 21:00 <span class="duracion"></span><span class="punto"></span></div>
     <button type="button" class="visto-btn">Marcar como visto</button>
     <button type="button" class="completa">Pantalla completa</button>
+    <button type="button" class="pip" title="Mini reproductor flotante en una esquina mientras recorres la lista">Mini</button>
     <button type="button" class="en-youtube"
       title="Abre el vídeo en YouTube, donde Brave sigue sonando con la pantalla apagada">Abrir en YouTube</button>
   </div>
@@ -404,6 +479,7 @@
     <div class="meta">Apuntes IT · 15/12/2026 19:00 <span class="duracion"></span><span class="punto"></span></div>
     <button type="button" class="visto-btn">Marcar como visto</button>
     <button type="button" class="completa">Pantalla completa</button>
+    <button type="button" class="pip" title="Mini reproductor flotante en una esquina mientras recorres la lista">Mini</button>
     <button type="button" class="en-youtube"
       title="Abre el vídeo en YouTube, donde Brave sigue sonando con la pantalla apagada">Abrir en YouTube</button>
   </div>
@@ -415,6 +491,7 @@
     <div class="meta">SCPC Informática · 15/12/2026 14:57 <span class="duracion"></span><span class="punto"></span></div>
     <button type="button" class="visto-btn">Marcar como visto</button>
     <button type="button" class="completa">Pantalla completa</button>
+    <button type="button" class="pip" title="Mini reproductor flotante en una esquina mientras recorres la lista">Mini</button>
     <button type="button" class="en-youtube"
       title="Abre el vídeo en YouTube, donde Brave sigue sonando con la pantalla apagada">Abrir en YouTube</button>
   </div>
@@ -426,6 +503,7 @@
     <div class="meta">SCPC Informática · 14/12/2026 19:56 <span class="duracion"></span><span class="punto"></span></div>
     <button type="button" class="visto-btn">Marcar como visto</button>
     <button type="button" class="completa">Pantalla completa</button>
+    <button type="button" class="pip" title="Mini reproductor flotante en una esquina mientras recorres la lista">Mini</button>
     <button type="button" class="en-youtube"
       title="Abre el vídeo en YouTube, donde Brave sigue sonando con la pantalla apagada">Abrir en YouTube</button>
   </div>
@@ -437,6 +515,7 @@
     <div class="meta">Fabián C. Barrio · 13/12/2026 01:05 <span class="duracion"></span><span class="punto"></span></div>
     <button type="button" class="visto-btn">Marcar como visto</button>
     <button type="button" class="completa">Pantalla completa</button>
+    <button type="button" class="pip" title="Mini reproductor flotante en una esquina mientras recorres la lista">Mini</button>
     <button type="button" class="en-youtube"
       title="Abre el vídeo en YouTube, donde Brave sigue sonando con la pantalla apagada">Abrir en YouTube</button>
   </div>
@@ -448,6 +527,7 @@
     <div class="meta">SCPC Informática · 11/12/2026 20:33 <span class="duracion"></span><span class="punto"></span></div>
     <button type="button" class="visto-btn">Marcar como visto</button>
     <button type="button" class="completa">Pantalla completa</button>
+    <button type="button" class="pip" title="Mini reproductor flotante en una esquina mientras recorres la lista">Mini</button>
     <button type="button" class="en-youtube"
       title="Abre el vídeo en YouTube, donde Brave sigue sonando con la pantalla apagada">Abrir en YouTube</button>
   </div>
@@ -459,6 +539,7 @@
     <div class="meta">SCPC Informática · 09/12/2026 21:41 <span class="duracion"></span><span class="punto"></span></div>
     <button type="button" class="visto-btn">Marcar como visto</button>
     <button type="button" class="completa">Pantalla completa</button>
+    <button type="button" class="pip" title="Mini reproductor flotante en una esquina mientras recorres la lista">Mini</button>
     <button type="button" class="en-youtube"
       title="Abre el vídeo en YouTube, donde Brave sigue sonando con la pantalla apagada">Abrir en YouTube</button>
   </div>
@@ -470,6 +551,7 @@
     <div class="meta">Fabián C. Barrio · 09/12/2026 20:00 <span class="duracion"></span><span class="punto"></span></div>
     <button type="button" class="visto-btn">Marcar como visto</button>
     <button type="button" class="completa">Pantalla completa</button>
+    <button type="button" class="pip" title="Mini reproductor flotante en una esquina mientras recorres la lista">Mini</button>
     <button type="button" class="en-youtube"
       title="Abre el vídeo en YouTube, donde Brave sigue sonando con la pantalla apagada">Abrir en YouTube</button>
   </div>
@@ -481,6 +563,7 @@
     <div class="meta">SCPC Informática · 08/12/2026 19:44 <span class="duracion"></span><span class="punto"></span></div>
     <button type="button" class="visto-btn">Marcar como visto</button>
     <button type="button" class="completa">Pantalla completa</button>
+    <button type="button" class="pip" title="Mini reproductor flotante en una esquina mientras recorres la lista">Mini</button>
     <button type="button" class="en-youtube"
       title="Abre el vídeo en YouTube, donde Brave sigue sonando con la pantalla apagada">Abrir en YouTube</button>
   </div>
@@ -492,6 +575,7 @@
     <div class="meta">SCPC Informática · 07/12/2026 20:37 <span class="duracion"></span><span class="punto"></span></div>
     <button type="button" class="visto-btn">Marcar como visto</button>
     <button type="button" class="completa">Pantalla completa</button>
+    <button type="button" class="pip" title="Mini reproductor flotante en una esquina mientras recorres la lista">Mini</button>
     <button type="button" class="en-youtube"
       title="Abre el vídeo en YouTube, donde Brave sigue sonando con la pantalla apagada">Abrir en YouTube</button>
   </div>
@@ -503,6 +587,7 @@
     <div class="meta">Fabián C. Barrio · 06/12/2026 01:58 <span class="duracion"></span><span class="punto"></span></div>
     <button type="button" class="visto-btn">Marcar como visto</button>
     <button type="button" class="completa">Pantalla completa</button>
+    <button type="button" class="pip" title="Mini reproductor flotante en una esquina mientras recorres la lista">Mini</button>
     <button type="button" class="en-youtube"
       title="Abre el vídeo en YouTube, donde Brave sigue sonando con la pantalla apagada">Abrir en YouTube</button>
   </div>
@@ -514,6 +599,7 @@
     <div class="meta">SCPC Informática · 04/12/2026 20:38 <span class="duracion"></span><span class="punto"></span></div>
     <button type="button" class="visto-btn">Marcar como visto</button>
     <button type="button" class="completa">Pantalla completa</button>
+    <button type="button" class="pip" title="Mini reproductor flotante en una esquina mientras recorres la lista">Mini</button>
     <button type="button" class="en-youtube"
       title="Abre el vídeo en YouTube, donde Brave sigue sonando con la pantalla apagada">Abrir en YouTube</button>
   </div>
@@ -525,17 +611,7 @@
     <div class="meta">SCPC Informática · 03/12/2026 21:23 <span class="duracion"></span><span class="punto"></span></div>
     <button type="button" class="visto-btn">Marcar como visto</button>
     <button type="button" class="completa">Pantalla completa</button>
-    <button type="button" class="en-youtube"
-      title="Abre el vídeo en YouTube, donde Brave sigue sonando con la pantalla apagada">Abrir en YouTube</button>
-  </div>
-</article>
-<article class="video" data-id="caqebt_sBcc" data-canal="SCPC Informática">
-  <div class="mini"><img loading="lazy" src="https://i4.ytimg.com/vi/caqebt_sBcc/hqdefault.jpg" alt=""><span class="play">▶</span></div>
-  <div class="info">
-    <h2>⚠️ 9 ajustes que DEBES cambiar en Windows 11</h2>
-    <div class="meta">SCPC Informática · 02/12/2026 20:40 <span class="duracion"></span><span class="punto"></span></div>
-    <button type="button" class="visto-btn">Marcar como visto</button>
-    <button type="button" class="completa">Pantalla completa</button>
+    <button type="button" class="pip" title="Mini reproductor flotante en una esquina mientras recorres la lista">Mini</button>
     <button type="button" class="en-youtube"
       title="Abre el vídeo en YouTube, donde Brave sigue sonando con la pantalla apagada">Abrir en YouTube</button>
   </div>
@@ -547,6 +623,7 @@
     <div class="meta">Fabián C. Barrio · 02/12/2026 20:00 <span class="duracion"></span><span class="punto"></span></div>
     <button type="button" class="visto-btn">Marcar como visto</button>
     <button type="button" class="completa">Pantalla completa</button>
+    <button type="button" class="pip" title="Mini reproductor flotante en una esquina mientras recorres la lista">Mini</button>
     <button type="button" class="en-youtube"
       title="Abre el vídeo en YouTube, donde Brave sigue sonando con la pantalla apagada">Abrir en YouTube</button>
   </div>
@@ -558,6 +635,7 @@
     <div class="meta">Fabián C. Barrio · 30/11/2026 02:48 <span class="duracion"></span><span class="punto"></span></div>
     <button type="button" class="visto-btn">Marcar como visto</button>
     <button type="button" class="completa">Pantalla completa</button>
+    <button type="button" class="pip" title="Mini reproductor flotante en una esquina mientras recorres la lista">Mini</button>
     <button type="button" class="en-youtube"
       title="Abre el vídeo en YouTube, donde Brave sigue sonando con la pantalla apagada">Abrir en YouTube</button>
   </div>
@@ -569,6 +647,7 @@
     <div class="meta">Fabián C. Barrio · 29/11/2026 01:11 <span class="duracion"></span><span class="punto"></span></div>
     <button type="button" class="visto-btn">Marcar como visto</button>
     <button type="button" class="completa">Pantalla completa</button>
+    <button type="button" class="pip" title="Mini reproductor flotante en una esquina mientras recorres la lista">Mini</button>
     <button type="button" class="en-youtube"
       title="Abre el vídeo en YouTube, donde Brave sigue sonando con la pantalla apagada">Abrir en YouTube</button>
   </div>
@@ -580,6 +659,7 @@
     <div class="meta">Fabián C. Barrio · 25/11/2026 21:30 <span class="duracion"></span><span class="punto"></span></div>
     <button type="button" class="visto-btn">Marcar como visto</button>
     <button type="button" class="completa">Pantalla completa</button>
+    <button type="button" class="pip" title="Mini reproductor flotante en una esquina mientras recorres la lista">Mini</button>
     <button type="button" class="en-youtube"
       title="Abre el vídeo en YouTube, donde Brave sigue sonando con la pantalla apagada">Abrir en YouTube</button>
   </div>
@@ -591,6 +671,7 @@
     <div class="meta">Fabián C. Barrio · 22/11/2026 03:05 <span class="duracion"></span><span class="punto"></span></div>
     <button type="button" class="visto-btn">Marcar como visto</button>
     <button type="button" class="completa">Pantalla completa</button>
+    <button type="button" class="pip" title="Mini reproductor flotante en una esquina mientras recorres la lista">Mini</button>
     <button type="button" class="en-youtube"
       title="Abre el vídeo en YouTube, donde Brave sigue sonando con la pantalla apagada">Abrir en YouTube</button>
   </div>
@@ -602,6 +683,7 @@
     <div class="meta">Apuntes IT · 20/11/2026 20:00 <span class="duracion"></span><span class="punto"></span></div>
     <button type="button" class="visto-btn">Marcar como visto</button>
     <button type="button" class="completa">Pantalla completa</button>
+    <button type="button" class="pip" title="Mini reproductor flotante en una esquina mientras recorres la lista">Mini</button>
     <button type="button" class="en-youtube"
       title="Abre el vídeo en YouTube, donde Brave sigue sonando con la pantalla apagada">Abrir en YouTube</button>
   </div>
@@ -613,6 +695,7 @@
     <div class="meta">Fabián C. Barrio · 15/11/2026 01:54 <span class="duracion"></span><span class="punto"></span></div>
     <button type="button" class="visto-btn">Marcar como visto</button>
     <button type="button" class="completa">Pantalla completa</button>
+    <button type="button" class="pip" title="Mini reproductor flotante en una esquina mientras recorres la lista">Mini</button>
     <button type="button" class="en-youtube"
       title="Abre el vídeo en YouTube, donde Brave sigue sonando con la pantalla apagada">Abrir en YouTube</button>
   </div>
@@ -624,6 +707,7 @@
     <div class="meta">Fabián C. Barrio · 11/11/2026 17:08 <span class="duracion"></span><span class="punto"></span></div>
     <button type="button" class="visto-btn">Marcar como visto</button>
     <button type="button" class="completa">Pantalla completa</button>
+    <button type="button" class="pip" title="Mini reproductor flotante en una esquina mientras recorres la lista">Mini</button>
     <button type="button" class="en-youtube"
       title="Abre el vídeo en YouTube, donde Brave sigue sonando con la pantalla apagada">Abrir en YouTube</button>
   </div>
@@ -635,17 +719,7 @@
     <div class="meta">Fabián C. Barrio · 08/11/2026 02:54 <span class="duracion"></span><span class="punto"></span></div>
     <button type="button" class="visto-btn">Marcar como visto</button>
     <button type="button" class="completa">Pantalla completa</button>
-    <button type="button" class="en-youtube"
-      title="Abre el vídeo en YouTube, donde Brave sigue sonando con la pantalla apagada">Abrir en YouTube</button>
-  </div>
-</article>
-<article class="video" data-id="W89VhalkgRA" data-canal="Fabián C. Barrio">
-  <div class="mini"><img loading="lazy" src="https://i4.ytimg.com/vi/W89VhalkgRA/hqdefault.jpg" alt=""><span class="play">▶</span></div>
-  <div class="info">
-    <h2>🟢 Especial Noche de Difuntos 2026</h2>
-    <div class="meta">Fabián C. Barrio · 01/11/2026 20:00 <span class="duracion"></span><span class="punto"></span></div>
-    <button type="button" class="visto-btn">Marcar como visto</button>
-    <button type="button" class="completa">Pantalla completa</button>
+    <button type="button" class="pip" title="Mini reproductor flotante en una esquina mientras recorres la lista">Mini</button>
     <button type="button" class="en-youtube"
       title="Abre el vídeo en YouTube, donde Brave sigue sonando con la pantalla apagada">Abrir en YouTube</button>
   </div>
@@ -657,6 +731,7 @@
     <div class="meta">Yoyo Fernández · 24/10/2026 21:33 <span class="duracion"></span><span class="punto"></span></div>
     <button type="button" class="visto-btn">Marcar como visto</button>
     <button type="button" class="completa">Pantalla completa</button>
+    <button type="button" class="pip" title="Mini reproductor flotante en una esquina mientras recorres la lista">Mini</button>
     <button type="button" class="en-youtube"
       title="Abre el vídeo en YouTube, donde Brave sigue sonando con la pantalla apagada">Abrir en YouTube</button>
   </div>
@@ -668,6 +743,7 @@
     <div class="meta">Yoyo Fernández · 11/10/2026 23:43 <span class="duracion"></span><span class="punto"></span></div>
     <button type="button" class="visto-btn">Marcar como visto</button>
     <button type="button" class="completa">Pantalla completa</button>
+    <button type="button" class="pip" title="Mini reproductor flotante en una esquina mientras recorres la lista">Mini</button>
     <button type="button" class="en-youtube"
       title="Abre el vídeo en YouTube, donde Brave sigue sonando con la pantalla apagada">Abrir en YouTube</button>
   </div>
@@ -679,6 +755,7 @@
     <div class="meta">Yoyo Fernández · 04/10/2026 13:44 <span class="duracion"></span><span class="punto"></span></div>
     <button type="button" class="visto-btn">Marcar como visto</button>
     <button type="button" class="completa">Pantalla completa</button>
+    <button type="button" class="pip" title="Mini reproductor flotante en una esquina mientras recorres la lista">Mini</button>
     <button type="button" class="en-youtube"
       title="Abre el vídeo en YouTube, donde Brave sigue sonando con la pantalla apagada">Abrir en YouTube</button>
   </div>
@@ -690,6 +767,7 @@
     <div class="meta">Yoyo Fernández · 14/09/2026 08:33 <span class="duracion"></span><span class="punto"></span></div>
     <button type="button" class="visto-btn">Marcar como visto</button>
     <button type="button" class="completa">Pantalla completa</button>
+    <button type="button" class="pip" title="Mini reproductor flotante en una esquina mientras recorres la lista">Mini</button>
     <button type="button" class="en-youtube"
       title="Abre el vídeo en YouTube, donde Brave sigue sonando con la pantalla apagada">Abrir en YouTube</button>
   </div>
@@ -701,6 +779,7 @@
     <div class="meta">Yoyo Fernández · 20/08/2026 22:49 <span class="duracion"></span><span class="punto"></span></div>
     <button type="button" class="visto-btn">Marcar como visto</button>
     <button type="button" class="completa">Pantalla completa</button>
+    <button type="button" class="pip" title="Mini reproductor flotante en una esquina mientras recorres la lista">Mini</button>
     <button type="button" class="en-youtube"
       title="Abre el vídeo en YouTube, donde Brave sigue sonando con la pantalla apagada">Abrir en YouTube</button>
   </div>
@@ -712,6 +791,7 @@
     <div class="meta">Yoyo Fernández · 15/08/2026 12:35 <span class="duracion"></span><span class="punto"></span></div>
     <button type="button" class="visto-btn">Marcar como visto</button>
     <button type="button" class="completa">Pantalla completa</button>
+    <button type="button" class="pip" title="Mini reproductor flotante en una esquina mientras recorres la lista">Mini</button>
     <button type="button" class="en-youtube"
       title="Abre el vídeo en YouTube, donde Brave sigue sonando con la pantalla apagada">Abrir en YouTube</button>
   </div>
@@ -723,6 +803,7 @@
     <div class="meta">Yoyo Fernández · 14/08/2026 00:53 <span class="duracion"></span><span class="punto"></span></div>
     <button type="button" class="visto-btn">Marcar como visto</button>
     <button type="button" class="completa">Pantalla completa</button>
+    <button type="button" class="pip" title="Mini reproductor flotante en una esquina mientras recorres la lista">Mini</button>
     <button type="button" class="en-youtube"
       title="Abre el vídeo en YouTube, donde Brave sigue sonando con la pantalla apagada">Abrir en YouTube</button>
   </div>
@@ -734,6 +815,7 @@
     <div class="meta">Yoyo Fernández · 12/08/2026 17:10 <span class="duracion"></span><span class="punto"></span></div>
     <button type="button" class="visto-btn">Marcar como visto</button>
     <button type="button" class="completa">Pantalla completa</button>
+    <button type="button" class="pip" title="Mini reproductor flotante en una esquina mientras recorres la lista">Mini</button>
     <button type="button" class="en-youtube"
       title="Abre el vídeo en YouTube, donde Brave sigue sonando con la pantalla apagada">Abrir en YouTube</button>
   </div>
@@ -745,6 +827,7 @@
     <div class="meta">Yoyo Fernández · 12/08/2026 10:28 <span class="duracion"></span><span class="punto"></span></div>
     <button type="button" class="visto-btn">Marcar como visto</button>
     <button type="button" class="completa">Pantalla completa</button>
+    <button type="button" class="pip" title="Mini reproductor flotante en una esquina mientras recorres la lista">Mini</button>
     <button type="button" class="en-youtube"
       title="Abre el vídeo en YouTube, donde Brave sigue sonando con la pantalla apagada">Abrir en YouTube</button>
   </div>
@@ -756,6 +839,7 @@
     <div class="meta">Yoyo Fernández · 14/06/2026 01:25 <span class="duracion"></span><span class="punto"></span></div>
     <button type="button" class="visto-btn">Marcar como visto</button>
     <button type="button" class="completa">Pantalla completa</button>
+    <button type="button" class="pip" title="Mini reproductor flotante en una esquina mientras recorres la lista">Mini</button>
     <button type="button" class="en-youtube"
       title="Abre el vídeo en YouTube, donde Brave sigue sonando con la pantalla apagada">Abrir en YouTube</button>
   </div>
@@ -767,6 +851,7 @@
     <div class="meta">Apuntes IT · 10/06/2026 00:00 <span class="duracion"></span><span class="punto"></span></div>
     <button type="button" class="visto-btn">Marcar como visto</button>
     <button type="button" class="completa">Pantalla completa</button>
+    <button type="button" class="pip" title="Mini reproductor flotante en una esquina mientras recorres la lista">Mini</button>
     <button type="button" class="en-youtube"
       title="Abre el vídeo en YouTube, donde Brave sigue sonando con la pantalla apagada">Abrir en YouTube</button>
   </div>
@@ -778,6 +863,7 @@
     <div class="meta">Yoyo Fernández · 03/05/2026 13:18 <span class="duracion"></span><span class="punto"></span></div>
     <button type="button" class="visto-btn">Marcar como visto</button>
     <button type="button" class="completa">Pantalla completa</button>
+    <button type="button" class="pip" title="Mini reproductor flotante en una esquina mientras recorres la lista">Mini</button>
     <button type="button" class="en-youtube"
       title="Abre el vídeo en YouTube, donde Brave sigue sonando con la pantalla apagada">Abrir en YouTube</button>
   </div>
@@ -789,6 +875,7 @@
     <div class="meta">Apuntes IT · 30/04/2026 18:30 <span class="duracion"></span><span class="punto"></span></div>
     <button type="button" class="visto-btn">Marcar como visto</button>
     <button type="button" class="completa">Pantalla completa</button>
+    <button type="button" class="pip" title="Mini reproductor flotante en una esquina mientras recorres la lista">Mini</button>
     <button type="button" class="en-youtube"
       title="Abre el vídeo en YouTube, donde Brave sigue sonando con la pantalla apagada">Abrir en YouTube</button>
   </div>
@@ -800,6 +887,7 @@
     <div class="meta">Yoyo Fernández · 19/04/2026 15:10 <span class="duracion"></span><span class="punto"></span></div>
     <button type="button" class="visto-btn">Marcar como visto</button>
     <button type="button" class="completa">Pantalla completa</button>
+    <button type="button" class="pip" title="Mini reproductor flotante en una esquina mientras recorres la lista">Mini</button>
     <button type="button" class="en-youtube"
       title="Abre el vídeo en YouTube, donde Brave sigue sonando con la pantalla apagada">Abrir en YouTube</button>
   </div>
@@ -811,6 +899,7 @@
     <div class="meta">Apuntes IT · 04/04/2026 20:30 <span class="duracion"></span><span class="punto"></span></div>
     <button type="button" class="visto-btn">Marcar como visto</button>
     <button type="button" class="completa">Pantalla completa</button>
+    <button type="button" class="pip" title="Mini reproductor flotante en una esquina mientras recorres la lista">Mini</button>
     <button type="button" class="en-youtube"
       title="Abre el vídeo en YouTube, donde Brave sigue sonando con la pantalla apagada">Abrir en YouTube</button>
   </div>
@@ -822,6 +911,7 @@
     <div class="meta">Apuntes IT · 04/02/2026 20:00 <span class="duracion"></span><span class="punto"></span></div>
     <button type="button" class="visto-btn">Marcar como visto</button>
     <button type="button" class="completa">Pantalla completa</button>
+    <button type="button" class="pip" title="Mini reproductor flotante en una esquina mientras recorres la lista">Mini</button>
     <button type="button" class="en-youtube"
       title="Abre el vídeo en YouTube, donde Brave sigue sonando con la pantalla apagada">Abrir en YouTube</button>
   </div>
@@ -833,6 +923,7 @@
     <div class="meta">Apuntes IT · 09/01/2026 19:00 <span class="duracion"></span><span class="punto"></span></div>
     <button type="button" class="visto-btn">Marcar como visto</button>
     <button type="button" class="completa">Pantalla completa</button>
+    <button type="button" class="pip" title="Mini reproductor flotante en una esquina mientras recorres la lista">Mini</button>
     <button type="button" class="en-youtube"
       title="Abre el vídeo en YouTube, donde Brave sigue sonando con la pantalla apagada">Abrir en YouTube</button>
   </div>
@@ -844,6 +935,7 @@
     <div class="meta">Mira Quen Fala Galego · 22/11/2025 14:15 <span class="duracion"></span><span class="punto"></span></div>
     <button type="button" class="visto-btn">Marcar como visto</button>
     <button type="button" class="completa">Pantalla completa</button>
+    <button type="button" class="pip" title="Mini reproductor flotante en una esquina mientras recorres la lista">Mini</button>
     <button type="button" class="en-youtube"
       title="Abre el vídeo en YouTube, donde Brave sigue sonando con la pantalla apagada">Abrir en YouTube</button>
   </div>
@@ -855,6 +947,7 @@
     <div class="meta">Mira Quen Fala Galego · 22/11/2025 14:07 <span class="duracion"></span><span class="punto"></span></div>
     <button type="button" class="visto-btn">Marcar como visto</button>
     <button type="button" class="completa">Pantalla completa</button>
+    <button type="button" class="pip" title="Mini reproductor flotante en una esquina mientras recorres la lista">Mini</button>
     <button type="button" class="en-youtube"
       title="Abre el vídeo en YouTube, donde Brave sigue sonando con la pantalla apagada">Abrir en YouTube</button>
   </div>
@@ -866,6 +959,7 @@
     <div class="meta">Mira Quen Fala Galego · 22/11/2025 13:57 <span class="duracion"></span><span class="punto"></span></div>
     <button type="button" class="visto-btn">Marcar como visto</button>
     <button type="button" class="completa">Pantalla completa</button>
+    <button type="button" class="pip" title="Mini reproductor flotante en una esquina mientras recorres la lista">Mini</button>
     <button type="button" class="en-youtube"
       title="Abre el vídeo en YouTube, donde Brave sigue sonando con la pantalla apagada">Abrir en YouTube</button>
   </div>
@@ -877,6 +971,7 @@
     <div class="meta">Mira Quen Fala Galego · 22/11/2025 13:39 <span class="duracion"></span><span class="punto"></span></div>
     <button type="button" class="visto-btn">Marcar como visto</button>
     <button type="button" class="completa">Pantalla completa</button>
+    <button type="button" class="pip" title="Mini reproductor flotante en una esquina mientras recorres la lista">Mini</button>
     <button type="button" class="en-youtube"
       title="Abre el vídeo en YouTube, donde Brave sigue sonando con la pantalla apagada">Abrir en YouTube</button>
   </div>
@@ -888,6 +983,7 @@
     <div class="meta">Mira Quen Fala Galego · 19/09/2025 12:45 <span class="duracion"></span><span class="punto"></span></div>
     <button type="button" class="visto-btn">Marcar como visto</button>
     <button type="button" class="completa">Pantalla completa</button>
+    <button type="button" class="pip" title="Mini reproductor flotante en una esquina mientras recorres la lista">Mini</button>
     <button type="button" class="en-youtube"
       title="Abre el vídeo en YouTube, donde Brave sigue sonando con la pantalla apagada">Abrir en YouTube</button>
   </div>
@@ -899,6 +995,7 @@
     <div class="meta">Mira Quen Fala Galego · 20/08/2025 21:21 <span class="duracion"></span><span class="punto"></span></div>
     <button type="button" class="visto-btn">Marcar como visto</button>
     <button type="button" class="completa">Pantalla completa</button>
+    <button type="button" class="pip" title="Mini reproductor flotante en una esquina mientras recorres la lista">Mini</button>
     <button type="button" class="en-youtube"
       title="Abre el vídeo en YouTube, donde Brave sigue sonando con la pantalla apagada">Abrir en YouTube</button>
   </div>
@@ -910,6 +1007,7 @@
     <div class="meta">Mira Quen Fala Galego · 14/07/2025 20:18 <span class="duracion"></span><span class="punto"></span></div>
     <button type="button" class="visto-btn">Marcar como visto</button>
     <button type="button" class="completa">Pantalla completa</button>
+    <button type="button" class="pip" title="Mini reproductor flotante en una esquina mientras recorres la lista">Mini</button>
     <button type="button" class="en-youtube"
       title="Abre el vídeo en YouTube, donde Brave sigue sonando con la pantalla apagada">Abrir en YouTube</button>
   </div>
@@ -921,6 +1019,7 @@
     <div class="meta">Mira Quen Fala Galego · 10/05/2025 15:59 <span class="duracion"></span><span class="punto"></span></div>
     <button type="button" class="visto-btn">Marcar como visto</button>
     <button type="button" class="completa">Pantalla completa</button>
+    <button type="button" class="pip" title="Mini reproductor flotante en una esquina mientras recorres la lista">Mini</button>
     <button type="button" class="en-youtube"
       title="Abre el vídeo en YouTube, donde Brave sigue sonando con la pantalla apagada">Abrir en YouTube</button>
   </div>
@@ -932,6 +1031,7 @@
     <div class="meta">Mira Quen Fala Galego · 03/05/2025 22:28 <span class="duracion"></span><span class="punto"></span></div>
     <button type="button" class="visto-btn">Marcar como visto</button>
     <button type="button" class="completa">Pantalla completa</button>
+    <button type="button" class="pip" title="Mini reproductor flotante en una esquina mientras recorres la lista">Mini</button>
     <button type="button" class="en-youtube"
       title="Abre el vídeo en YouTube, donde Brave sigue sonando con la pantalla apagada">Abrir en YouTube</button>
   </div>
@@ -943,6 +1043,7 @@
     <div class="meta">Mira Quen Fala Galego · 02/05/2025 22:27 <span class="duracion"></span><span class="punto"></span></div>
     <button type="button" class="visto-btn">Marcar como visto</button>
     <button type="button" class="completa">Pantalla completa</button>
+    <button type="button" class="pip" title="Mini reproductor flotante en una esquina mientras recorres la lista">Mini</button>
     <button type="button" class="en-youtube"
       title="Abre el vídeo en YouTube, donde Brave sigue sonando con la pantalla apagada">Abrir en YouTube</button>
   </div>
@@ -954,6 +1055,7 @@
     <div class="meta">Mira Quen Fala Galego · 01/05/2025 23:15 <span class="duracion"></span><span class="punto"></span></div>
     <button type="button" class="visto-btn">Marcar como visto</button>
     <button type="button" class="completa">Pantalla completa</button>
+    <button type="button" class="pip" title="Mini reproductor flotante en una esquina mientras recorres la lista">Mini</button>
     <button type="button" class="en-youtube"
       title="Abre el vídeo en YouTube, donde Brave sigue sonando con la pantalla apagada">Abrir en YouTube</button>
   </div>
@@ -965,6 +1067,7 @@
     <div class="meta">Mira Quen Fala Galego · 30/04/2025 22:24 <span class="duracion"></span><span class="punto"></span></div>
     <button type="button" class="visto-btn">Marcar como visto</button>
     <button type="button" class="completa">Pantalla completa</button>
+    <button type="button" class="pip" title="Mini reproductor flotante en una esquina mientras recorres la lista">Mini</button>
     <button type="button" class="en-youtube"
       title="Abre el vídeo en YouTube, donde Brave sigue sonando con la pantalla apagada">Abrir en YouTube</button>
   </div>
@@ -976,6 +1079,7 @@
     <div class="meta">Mira Quen Fala Galego · 30/04/2025 22:23 <span class="duracion"></span><span class="punto"></span></div>
     <button type="button" class="visto-btn">Marcar como visto</button>
     <button type="button" class="completa">Pantalla completa</button>
+    <button type="button" class="pip" title="Mini reproductor flotante en una esquina mientras recorres la lista">Mini</button>
     <button type="button" class="en-youtube"
       title="Abre el vídeo en YouTube, donde Brave sigue sonando con la pantalla apagada">Abrir en YouTube</button>
   </div>
@@ -987,6 +1091,7 @@
     <div class="meta">Mira Quen Fala Galego · 30/04/2025 22:19 <span class="duracion"></span><span class="punto"></span></div>
     <button type="button" class="visto-btn">Marcar como visto</button>
     <button type="button" class="completa">Pantalla completa</button>
+    <button type="button" class="pip" title="Mini reproductor flotante en una esquina mientras recorres la lista">Mini</button>
     <button type="button" class="en-youtube"
       title="Abre el vídeo en YouTube, donde Brave sigue sonando con la pantalla apagada">Abrir en YouTube</button>
   </div>
@@ -998,6 +1103,7 @@
     <div class="meta">Mira Quen Fala Galego · 30/04/2025 22:15 <span class="duracion"></span><span class="punto"></span></div>
     <button type="button" class="visto-btn">Marcar como visto</button>
     <button type="button" class="completa">Pantalla completa</button>
+    <button type="button" class="pip" title="Mini reproductor flotante en una esquina mientras recorres la lista">Mini</button>
     <button type="button" class="en-youtube"
       title="Abre el vídeo en YouTube, donde Brave sigue sonando con la pantalla apagada">Abrir en YouTube</button>
   </div>
@@ -1441,6 +1547,16 @@ function alTerminar(t) {
     ? siguienteSinVer(t) : null;
   if (proximo) {
     reproducir(proximo, true);
+    // Si el que termina estaba en mini, el mini pasa al que empieza.
+    if (t.classList.contains("en-mini")) {
+      t.classList.remove("en-mini"); t.style.paddingTop = "";
+      t.querySelector(".pip").textContent = "Mini";
+      // El hueco que deja la caja en su tarjeta: ancho de la
+      // tarjeta por 9/16 (vale también en pantalla completa).
+      proximo.style.paddingTop = (proximo.clientWidth * 9 / 16) + "px";
+      proximo.classList.add("en-mini");
+      proximo.querySelector(".pip").textContent = "Cerrar mini";
+    }
     if (document.fullscreenElement) {
       const miniProximo = proximo.querySelector(".mini");
       if (miniProximo.requestFullscreen) {
@@ -1588,6 +1704,8 @@ function crearReproductor(t) {
   const mini = t.querySelector(".mini");
   if (mini.querySelector("iframe")) return;
   mini.innerHTML = '<div id="reproductor-' + id + '"></div>';
+  // Vaciar la caja se llevó la ✕ del mini reproductor: se repone.
+  if (t._cerrarMini) mini.appendChild(t._cerrarMini);
   cargarApi().then(() => {
     if (t._reproductor) return;
     t._reproductor = new YT.Player("reproductor-" + id, {
@@ -1709,6 +1827,44 @@ document.querySelectorAll(".video").forEach(t => {
     reproducir(t);
     const mini = t.querySelector(".mini");
     if (mini.requestFullscreen) mini.requestFullscreen();
+  });
+  // Mini reproductor flotante: solo uno a la vez. Al fijar la caja
+  // en la esquina, la tarjeta conserva su hueco con un relleno
+  // superior de la misma altura, para que la lista no salte.
+  const botonMini = t.querySelector(".pip");
+  const cerrarMini = document.createElement("button");
+  cerrarMini.type = "button";
+  cerrarMini.className = "cerrar-mini";
+  cerrarMini.textContent = "✕";
+  cerrarMini.title = "Cerrar el mini reproductor";
+  cerrarMini.setAttribute("aria-label", "Cerrar el mini reproductor");
+  t._cerrarMini = cerrarMini;
+  t.querySelector(".mini").appendChild(cerrarMini);
+  function ponerMini(activo) {
+    const mini = t.querySelector(".mini");
+    if (activo) {
+      document.querySelectorAll(".video.en-mini").forEach(o => {
+        if (o !== t) {
+          o.classList.remove("en-mini");
+          o.style.paddingTop = "";
+          o.querySelector(".pip").textContent = "Mini";
+        }
+      });
+      reproducir(t);
+      t.style.paddingTop = mini.offsetHeight + "px";
+      t.classList.add("en-mini");
+      botonMini.textContent = "Cerrar mini";
+    } else {
+      t.classList.remove("en-mini");
+      t.style.paddingTop = "";
+      botonMini.textContent = "Mini";
+    }
+  }
+  botonMini.addEventListener("click",
+    () => ponerMini(!t.classList.contains("en-mini")));
+  cerrarMini.addEventListener("click", e => {
+    e.stopPropagation();
+    ponerMini(false);
   });
   t.querySelector(".en-youtube").addEventListener("click", () => {
     // En la página de YouTube la reproducción en segundo plano de
