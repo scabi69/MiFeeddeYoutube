@@ -62,6 +62,15 @@ Pages. También genera un RSS combinado con todos los canales mezclados.
   de la página: el PiP sobre otras aplicaciones no es posible con el
   reproductor incrustado de YouTube en Brave, porque el vídeo vive
   dentro de un marco de youtube.com al que la página no puede acceder.
+- **Pie de controles** fijo al pie de la página mientras hay un vídeo
+  en reproducción, que permanece al desplazarla: vídeo anterior y
+  siguiente en la lista tal como se ve (canal, orden y ocultar
+  reproducidos incluidos), retroceder y avanzar 10 segundos, y
+  play/pausa en un solo botón que cambia según esté sonando o no
+  (también si la pausa o la reanudación vienen de YouTube o de los
+  auriculares), con el título del vídeo en curso. En los extremos de
+  la lista, el botón de anterior o siguiente se desactiva. Si el mini
+  reproductor está abierto, queda por encima del pie.
 - Selector **Velocidad** en la cabecera (0,5× a 2×): la velocidad elegida
   se aplica a todos los vídeos que se reproduzcan y también al que esté
   sonando si se cambia sobre la marcha. Recuerda la última elección y
@@ -200,6 +209,12 @@ siguiente automática. Los vídeos marcados como vistos no se pierden.
 
 ## Historial de versiones
 
+- 31-12-2026: pie de controles fijo al pie de la página
+  mientras hay un vídeo en reproducción, que permanece al
+  desplazarla: vídeo anterior y siguiente en la lista tal como
+  se ve, retroceder y avanzar 10 segundos, y play/pausa en un
+  solo botón que cambia según esté sonando o no, con el título
+  del vídeo en curso.
 - 17-12-2026: primera versión. Página y RSS combinados de 7 canales,
   actualización cada 45 minutos, vídeos reproducidos marcados como vistos
   y opción de ocultarlos.

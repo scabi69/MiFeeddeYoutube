@@ -185,6 +185,9 @@ PLANTILLA = """<!DOCTYPE html>
     width: min(62vw, 340px); aspect-ratio: 16/9;
     border-radius: 8px; overflow: hidden;
     box-shadow: 0 4px 24px rgba(0,0,0,.7); }}
+  /* Con el pie de controles visible, el mini queda por encima de él. */
+  body.con-pie .video.en-mini .mini:not(:fullscreen) {{
+    bottom: calc(4.2rem + env(safe-area-inset-bottom)); }}
   .video .cerrar-mini {{ display: none; }}
   .video.en-mini .cerrar-mini {{
     display: block; position: absolute; top: .25rem; right: .25rem;
@@ -210,6 +213,21 @@ PLANTILLA = """<!DOCTYPE html>
   header button {{ background: #333; color: #eee; border: 0; border-radius: 6px;
                    padding: .35rem .7rem; cursor: pointer; font-size: .9rem; }}
   select {{ background: #333; color: #eee; border: 0; border-radius: 6px; padding: .35rem .5rem; }}
+  /* Pie de controles fijo: permanece al desplazar la página
+     mientras hay un vídeo en reproducción. */
+  body.con-pie {{ padding-bottom: 4.2rem; }}
+  #pie {{ position: fixed; left: 0; right: 0; bottom: 0; z-index: 40;
+         background: #1a1a1a; border-top: 1px solid #333;
+         padding: .45rem .6rem calc(.45rem + env(safe-area-inset-bottom));
+         display: none; align-items: center; gap: .45rem; }}
+  body.con-pie #pie {{ display: flex; }}
+  #pie button {{ background: #333; color: #eee; border: 0;
+                border-radius: 8px; padding: .55rem .7rem;
+                font-size: 1.05rem; cursor: pointer; flex: none; }}
+  #pie button:disabled {{ opacity: .35; cursor: default; }}
+  #pie-titulo {{ flex: 1 1 auto; min-width: 0; font-size: .85rem;
+                color: #ccc; white-space: nowrap; overflow: hidden;
+                text-overflow: ellipsis; }}
 </style>
 </head>
 <body>
@@ -239,6 +257,19 @@ PLANTILLA = """<!DOCTYPE html>
 <main>
 {tarjetas}
 </main>
+<footer id="pie">
+  <button type="button" id="pie-anterior" title="Vídeo anterior"
+    aria-label="Vídeo anterior">⏮</button>
+  <button type="button" id="pie-retroceder" title="Retroceder 10 segundos"
+    aria-label="Retroceder 10 segundos">⏪</button>
+  <button type="button" id="pie-play" title="Reproducir"
+    aria-label="Reproducir">▶</button>
+  <button type="button" id="pie-avanzar" title="Avanzar 10 segundos"
+    aria-label="Avanzar 10 segundos">⏩</button>
+  <button type="button" id="pie-siguiente" title="Vídeo siguiente"
+    aria-label="Vídeo siguiente">⏭</button>
+  <span id="pie-titulo"></span>
+</footer>
 <script>
 const CLAVE = "videos-vistos";
 const vistos = new Set(JSON.parse(localStorage.getItem(CLAVE) || "[]"));
@@ -327,6 +358,9 @@ function actualizar() {{
         t.dataset.canal === selectorCanal.value)) pendientes++;
   }});
   document.getElementById("contador").textContent = pendientes + " sin ver";
+  // El canal y ocultar reproducidos cambian qué vídeos son el
+  // anterior y el siguiente en el pie de controles.
+  actualizarPie();
 }}
 ocultar.addEventListener("change", actualizar);
 selectorCanal.addEventListener("change", actualizar);
@@ -755,6 +789,111 @@ function prepararSiguiente(t) {{
   }}
 }}
 
+// Pie de controles fijo al pie de la página: vídeo anterior y
+// siguiente en la lista tal como se ve (canal y orden elegidos),
+// retroceder y avanzar 10 segundos, y play/pausa en un solo botón
+// que cambia según esté sonando o no.
+const pie = document.getElementById("pie");
+const piePlay = document.getElementById("pie-play");
+const pieTitulo = document.getElementById("pie-titulo");
+const pieAnterior = document.getElementById("pie-anterior");
+const pieSiguiente = document.getElementById("pie-siguiente");
+function tarjetasEnOrden() {{
+  return [...document.querySelectorAll(".video")]
+    .map((c, i) => [parseInt(c.style.order || "0", 10), i, c])
+    .sort((a, b) => a[0] - b[0] || a[1] - b[1])
+    .map(x => x[2])
+    .filter(c => c.offsetParent !== null ||
+                 c === tarjetaReproduciendo);
+}}
+function vecino(delta) {{
+  const tarjetas = tarjetasEnOrden();
+  const i = tarjetas.indexOf(tarjetaReproduciendo);
+  return i < 0 ? null : (tarjetas[i + delta] || null);
+}}
+function pintarPlayPie(sonando) {{
+  piePlay.textContent = sonando ? "⏸" : "▶";
+  piePlay.title = sonando ? "Pausar" : "Reproducir";
+  piePlay.setAttribute("aria-label", sonando ? "Pausar" : "Reproducir");
+}}
+function actualizarPie() {{
+  const t = tarjetaReproduciendo;
+  document.body.classList.toggle("con-pie", !!t);
+  if (!t) return;
+  pieTitulo.textContent = t.querySelector("h2").textContent;
+  // Cargando también cuenta como sonando: el botón debe ofrecer
+  // pausar, no volver a dar al play. Y si el reproductor aún se
+  // está creando, manda la intención: sonará salvo pausa a mano.
+  const estado = t._reproductor && t._reproductor.getPlayerState &&
+    window.YT ? t._reproductor.getPlayerState() : null;
+  const sonando = estado !== null
+    ? estado === YT.PlayerState.PLAYING ||
+      estado === YT.PlayerState.BUFFERING
+    : !t._pausadoPorUsuario;
+  pintarPlayPie(sonando);
+  pieAnterior.disabled = !vecino(-1);
+  pieSiguiente.disabled = !vecino(1);
+}}
+function saltarPie(segundos) {{
+  const t = tarjetaReproduciendo;
+  if (!t || !t._reproductor || !t._reproductor.seekTo) return;
+  const duracion = t._reproductor.getDuration
+    ? t._reproductor.getDuration() || 0 : 0;
+  let destino = (t._reproductor.getCurrentTime
+    ? t._reproductor.getCurrentTime() : 0) + segundos;
+  if (destino < 0) destino = 0;
+  if (duracion && destino > duracion) destino = duracion;
+  t._reproductor.seekTo(destino, true);
+  guardarPunto(t.dataset.id, destino, duracion);
+}}
+piePlay.addEventListener("click", () => {{
+  const t = tarjetaReproduciendo;
+  if (!t) return;
+  if (!t._reproductor) {{
+    // El reproductor aún se está creando: se anota la intención y
+    // su onReady la respeta (no arranca si se pausó desde el pie).
+    t._pausadoPorUsuario = !t._pausadoPorUsuario;
+    t._pausaManual = t._pausadoPorUsuario;
+    pintarPlayPie(!t._pausadoPorUsuario);
+    return;
+  }}
+  const estado = t._reproductor.getPlayerState && window.YT
+    ? t._reproductor.getPlayerState() : null;
+  const sonando = estado === YT.PlayerState.PLAYING ||
+    estado === YT.PlayerState.BUFFERING;
+  if (sonando) {{
+    t._pausaManual = true; t._pausadoPorUsuario = true;
+    t._esperandoArranque = false;
+    t._reproductor.pauseVideo();
+    pintarPlayPie(false);
+  }} else {{
+    t._pausaManual = false; t._pausadoPorUsuario = false;
+    t._pausadoPorCambio = false;
+    t._reanudarHasta = Date.now() + 4000;
+    cancelarSesionEnPausa();
+    mantenerFondo();
+    // Si ya había terminado, vuelve al punto guardado o al principio.
+    if (estado === YT.PlayerState.ENDED && t._reproductor.seekTo)
+      t._reproductor.seekTo(Math.floor(puntos[t.dataset.id] || 0), true);
+    t._reproductor.playVideo();
+    pintarPlayPie(true);
+  }}
+}});
+document.getElementById("pie-retroceder")
+  .addEventListener("click", () => saltarPie(-10));
+document.getElementById("pie-avanzar")
+  .addEventListener("click", () => saltarPie(10));
+pieAnterior.addEventListener("click", () => {{
+  const v = vecino(-1);
+  if (v) {{ reproducir(v, true);
+           v.scrollIntoView({{block: "center"}}); }}
+}});
+pieSiguiente.addEventListener("click", () => {{
+  const v = vecino(1);
+  if (v) {{ reproducir(v, true);
+           v.scrollIntoView({{block: "center"}}); }}
+}});
+
 function reproducir(t, forzar) {{
   const id = t.dataset.id;
   if (forzar) {{ t._pausadoPorUsuario = false; t._pausaManual = false;
@@ -787,6 +926,7 @@ function reproducir(t, forzar) {{
     o.classList.remove("reproduciendo"));
   t.classList.add("reproduciendo");
   tarjetaReproduciendo = t;
+  actualizarPie();
   // No se marca como visto al empezar: solo cuando el vídeo llega al
   // final (ver onStateChange). Si se deja a medias, sigue contando
   // como sin ver y reaparece aunque esté activado ocultar reproducidos.
@@ -935,6 +1075,9 @@ function crearReproductor(t) {{
           }}
         }}
         if (e.data === YT.PlayerState.ENDED) alTerminar(t);
+        // El play/pausa del pie cambia en el acto, también si la
+        // pausa o la reanudación vienen de YouTube o los auriculares.
+        actualizarPie();
       }}, onPlaybackRateChange: e => {{
         // Si el reproductor cambia la velocidad por su cuenta (al
         // reanudar, al cambiar de calidad...), vuelve la del selector.
@@ -1019,6 +1162,7 @@ function aplicarOrden() {{
   botonOrden.textContent = inverso ? "Orden ↓" : "Orden ↑";
   botonOrden.title = inverso ? "Orden: antiguos primero"
                              : "Orden: recientes primero";
+  actualizarPie();
 }}
 if (inverso) aplicarOrden();
 botonOrden.addEventListener("click", () => {{
@@ -1038,6 +1182,7 @@ function guardarPuntoActual() {{
   }}
 }}
 function barrido() {{
+  actualizarPie();
   const t = tarjetaReproduciendo;
   if (t) soloSuena(t);
   const estado = t && t._reproductor && t._reproductor.getPlayerState &&
